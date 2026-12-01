@@ -31,3 +31,6 @@ build/
 run/
 
 integration-tests/.cache/
+
+# BuildTools writes this next to wherever it runs
+BuildTools.log.txt
