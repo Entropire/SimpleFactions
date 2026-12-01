@@ -55,17 +55,19 @@ that is cached in `integration-tests/.cache`, so later runs only start the serve
 - The Gradle test report groups the results per server (for example `paper-1.21.4`):
   `integration-tests/runner/build/reports/tests/integrationTest/index.html`
 - Each server's full log: `integration-tests/runner/build/server-logs/<server>.log`, plus
-  `<server>-restart.log` and `<server>-incompatible-db.log` for the later boots
+  `<server>-restart.log`, `<server>-incompatible-db.log` and `<server>-corrupt-db.log` for the later boots
 - BuildTools logs: `integration-tests/runner/build/server-logs/buildtools-<version>.log`
 
-Every server is started three times, keeping its data between the boots:
+Every server is started four times, keeping its data between the boots:
 
 1. **fresh**: all feature tests, then a faction with a member is saved for the next boot.
 2. **restart** (results start with "after a restart:"): checks the faction, members and
    players are still there, then marks the database as made by a newer SimpleFactions.
 3. **incompatible-db** (results start with "with an incompatible database:"): checks the
    plugin starts in safe mode, the log explains the options, and `f database reset confirm`
-   from the console brings it back.
+   from the console brings it back. Then it overwrites the database file with garbage.
+4. **corrupt-db** (results start with "with a corrupt database:"): checks the plugin
+   disables itself and the log says it could not set up the database.
 
 Every server reports:
 

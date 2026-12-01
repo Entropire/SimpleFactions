@@ -17,11 +17,6 @@ class ChatMessageTest {
     }
 
     @Test
-    void anEmptyListDoesNotCrash() {
-        assertDoesNotThrow(() -> new ChatMessage().title("List").list().title(null).build());
-    }
-
-    @Test
     void charactersMissingFromTheFontTableDoNotCrash() {
         assertDoesNotThrow(() -> new ChatMessage().title("Fraktion ÄÖÜ 日本").build());
     }

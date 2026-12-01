@@ -16,6 +16,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import com.entropire.simplefactions.testharness.framework.PhaseData;
 import com.entropire.simplefactions.testharness.framework.Scheduling;
 import com.entropire.simplefactions.testharness.framework.Suite;
+import com.entropire.simplefactions.testharness.framework.TestCase;
 import com.entropire.simplefactions.testharness.framework.TestResult;
 import com.entropire.simplefactions.testharness.framework.TestRunner;
 import com.entropire.simplefactions.testharness.suites.CommandRegistrationSuite;
@@ -41,7 +42,6 @@ public final class TestHarnessPlugin extends JavaPlugin {
     private static final long START_DELAY_TICKS = 40L;
     private static final Map<String, List<Suite>> SUITES_PER_PHASE = Map.of(
             PhaseData.FRESH, List.of(
-                    new PluginLifecycleSuite(),
                     new CommandRegistrationSuite(),
                     new HelpSuite(),
                     new PlayerTrackingSuite(),
@@ -49,7 +49,10 @@ public final class TestHarnessPlugin extends JavaPlugin {
                     new MembershipSuite(),
                     new RestartPreparationSuite()),
             PhaseData.RESTART, List.of(new PersistenceSuite()),
-            PhaseData.INCOMPATIBLE_DB, List.of(new SafeModeSuite()));
+            PhaseData.INCOMPATIBLE_DB, List.of(new SafeModeSuite()),
+            PhaseData.CORRUPT_DB, List.of(new PluginLifecycleSuite()));
+    private static final Map<String, TestCase> GATE_PER_PHASE = Map.of(
+            PhaseData.CORRUPT_DB, PluginLifecycleSuite.PLUGIN_IS_INSTALLED);
 
     @Override
     public void onEnable() {
@@ -60,7 +63,8 @@ public final class TestHarnessPlugin extends JavaPlugin {
     private void runTestsAndReport() {
         String phase = PhaseData.currentPhase();
         List<Suite> suites = SUITES_PER_PHASE.getOrDefault(phase, List.of());
-        List<TestResult> results = new TestRunner().run(describeEnvironment(), PluginLifecycleSuite.PLUGIN_LOADS, suites);
+        List<TestResult> results = new TestRunner().run(describeEnvironment(),
+                GATE_PER_PHASE.getOrDefault(phase, PluginLifecycleSuite.PLUGIN_LOADS), suites);
         if (suites.isEmpty()) results.add(TestResult.fail("known test phase", 0, "Unknown SF_TEST_PHASE '" + phase + "'"));
 
         for (TestResult result : results) {

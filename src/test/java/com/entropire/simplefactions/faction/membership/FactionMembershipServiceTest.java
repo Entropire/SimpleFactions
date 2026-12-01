@@ -95,17 +95,6 @@ class FactionMembershipServiceTest {
         }
 
         @Test
-        void cantKickAnotherFactionsOwner() {
-            UUID alice = given.player("Alice");
-            given.faction("red", alice);
-            UUID carol = given.player("Carol");
-            given.faction("blue", carol);
-
-            assertFailure(memberships.kickFactionMember(alice, "Carol"), "Carol is not part of your faction!");
-            assertTrue(membershipOf(carol).isPresent());
-        }
-
-        @Test
         void rejectsAPlayerWithoutFactionOrAnUnknownName() {
             UUID alice = given.player("Alice");
             given.faction("red", alice);

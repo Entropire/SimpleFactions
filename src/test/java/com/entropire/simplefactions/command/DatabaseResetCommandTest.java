@@ -3,6 +3,7 @@ package com.entropire.simplefactions.command;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.entropire.simplefactions.database.DataBaseContext;
+import com.entropire.simplefactions.testsupport.PluginLog;
 
 class DatabaseResetCommandTest {
 
@@ -69,6 +71,19 @@ class DatabaseResetCommandTest {
         reset.onCommand(mock(ConsoleCommandSender.class), command, "f", new String[] {"reset", "database", "confirm"});
 
         assertNotReset();
+    }
+
+    @Test
+    void aFailedResetDoesNotStartThePlugin() throws Exception {
+        PluginLog log = PluginLog.capture();
+        ConsoleCommandSender console = mock(ConsoleCommandSender.class);
+        Files.delete(dbFile);
+
+        reset.onCommand(console, command, "f", new String[] {"database", "reset", "confirm"});
+
+        assertEquals(0, restarts.get(), "the plugin should not be started");
+        verify(console).sendMessage("Could not reset the database, see the server log for details.");
+        assertTrue(log.hasSevere());
     }
 
     @Test

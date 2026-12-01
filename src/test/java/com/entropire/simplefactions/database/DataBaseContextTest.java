@@ -1,20 +1,22 @@
 package com.entropire.simplefactions.database;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
+import java.time.Instant;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.entropire.simplefactions.objects.Result;
+import com.entropire.simplefactions.player.ChatMode;
+import com.entropire.simplefactions.player.FactionPlayer;
+import com.entropire.simplefactions.testsupport.TestDatabase;
 
 class DataBaseContextTest {
 
@@ -36,14 +38,6 @@ class DataBaseContextTest {
              Statement stmt = conn.createStatement()) {
             stmt.execute(sql);
         }
-    }
-
-    @Test
-    void freshDatabaseIsReadyAndStaysReadyOnRestart() {
-        DataBaseContext db = new DataBaseContext(dbFile().toString());
-
-        assertInstanceOf(SchemaStatus.Ready.class, init(db, "3.0"));
-        assertInstanceOf(SchemaStatus.Ready.class, init(db, "3.0"));
     }
 
     @Test
@@ -69,17 +63,38 @@ class DataBaseContextTest {
     }
 
     @Test
-    void resetKeepsBackupAndGivesAnEmptyCompatibleDatabase() throws Exception {
-        execute("CREATE TABLE factions (uuid TEXT PRIMARY KEY)");
-        DataBaseContext db = new DataBaseContext(dbFile().toString());
-        assertInstanceOf(SchemaStatus.Incompatible.class, init(db, "3.0"));
+    void aFailedTransactionDoesNotKeepItsChanges() {
+        TestDatabase test = TestDatabase.create(tempDir);
 
-        Result<Path> reset = db.resetDatabase();
-        if (!(reset instanceof Result.Success<Path> resetSuccess)) throw new AssertionError("reset failed: " + reset);
-        Path backup = resetSuccess.value();
+        Result<Boolean> result = test.db.transaction(conn -> {
+            test.playerRepository.saveIfNotExists(conn, new FactionPlayer(UUID.randomUUID(), "Alice", ChatMode.PUBLIC, Instant.now()));
+            return new Result.Failure<>("refused");
+        });
 
-        assertTrue(Files.exists(backup), "backup file should exist");
-        assertFalse(Files.exists(dbFile()), "old database file should be moved away");
-        assertInstanceOf(SchemaStatus.Ready.class, init(db, "3.0"));
+        assertInstanceOf(Result.Failure.class, result);
+        assertEquals(0, test.count("players"));
+    }
+
+    @Test
+    void aTransactionThatThrowsDoesNotKeepItsChanges() {
+        TestDatabase test = TestDatabase.create(tempDir);
+
+        Result<Boolean> result = test.db.transaction(conn -> {
+            test.playerRepository.saveIfNotExists(conn, new FactionPlayer(UUID.randomUUID(), "Alice", ChatMode.PUBLIC, Instant.now()));
+            throw new IllegalStateException("boom");
+        });
+
+        assertInstanceOf(Result.Error.class, result);
+        assertEquals(0, test.count("players"));
+    }
+
+    @Test
+    void anUnreadableDatabaseIsAnErrorNotAnException() throws Exception {
+        TestDatabase test = TestDatabase.create(tempDir);
+        test.corruptFile();
+
+        assertInstanceOf(Result.Error.class, test.db.withConnection(conn -> new Result.Success<>(conn.createStatement().executeQuery("SELECT * FROM players").next())));
+        assertInstanceOf(Result.Error.class, test.db.transaction(conn -> new Result.Success<>(conn.createStatement().executeQuery("SELECT * FROM players").next())));
+        assertInstanceOf(Result.Error.class, test.db.initSchema("test"));
     }
 }

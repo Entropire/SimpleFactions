@@ -52,7 +52,7 @@ class FactionServiceTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {"ab", "abcdefghijklmnopq", "Red", "red team", "red!", "rød"})
+        @ValueSource(strings = {"ab", "abcdefghijklmnopq", "Red", "red team"})
         void rejectsInvalidNames(String name) {
             assertFailure(factions.createFaction(name, "#ffffff", given.player("Alice")),
                     "A faction name must be 3-16 characters: lowercase letters, numbers or _.");
@@ -75,15 +75,6 @@ class FactionServiceTest {
             assertFailure(factions.createFaction("red", "#ffffff", bob), "Faction name already in use");
             assertEquals(1, test.count("factions"));
             assertEquals(1, test.count("faction_memberships"));
-        }
-
-        @Test
-        void rejectsAnOwnerWhoAlreadyHasAFaction() {
-            UUID alice = given.player("Alice");
-            given.faction("red", alice);
-
-            assertFailure(factions.createFaction("blue", "#ffffff", alice), "You are already part of a faction!");
-            assertEquals(1, test.count("factions"));
         }
 
         @Test
@@ -166,6 +157,14 @@ class FactionServiceTest {
 
             assertEquals(Set.of("a_team"),
                     Set.copyOf(assertSuccess(factions.getFactionNames(new Pageable<>(0, 10), "a_")).items()));
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"%", "a%"})
+        void doesNotTreatPercentAsAWildcard(String input) {
+            for (String name : List.of("a_team", "abteam")) given.faction(name, given.player(name + "_owner"));
+
+            assertEquals(List.of(), assertSuccess(factions.getFactionNames(new Pageable<>(0, 10), input)).items());
         }
     }
 

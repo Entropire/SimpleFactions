@@ -12,6 +12,7 @@ import java.util.List;
 
 import com.entropire.simplefactions.testharness.framework.Check;
 import com.entropire.simplefactions.testharness.framework.FakePlayer;
+import com.entropire.simplefactions.testharness.framework.ListedNames;
 import com.entropire.simplefactions.testharness.framework.Suite;
 import com.entropire.simplefactions.testharness.framework.TestCase;
 
@@ -28,7 +29,7 @@ public final class FactionLifecycleSuite implements Suite {
                 test("a player creates a faction and finds it in list, owner and members", this::createAndLookUp),
                 test("owner and members tab completion suggest faction names", this::factionNameCompletion),
                 test("the owner deletes the faction and every member ends up without one", this::deleteFaction),
-                test("a player creates a new faction after deleting the old one", this::createAgainAfterDelete));
+                test("/f list is split into pages of 10", this::listPages));
     }
 
     private void createAndLookUp() throws Exception {
@@ -79,14 +80,22 @@ public final class FactionLifecycleSuite implements Suite {
         Check.contains(alice.allText(), "There is no faction named " + faction);
     }
 
-    private void createAgainAfterDelete() throws Exception {
+    private void listPages() throws Exception {
+        for (int i = 0; i < 11; i++) run(joinedPlayer("Owner"), "create " + uniqueFactionName("page"));
         FakePlayer alice = joinedPlayer("Alice");
-        run(alice, "create " + uniqueFactionName("old"));
-        run(alice, "delete");
-        String faction = uniqueFactionName("new");
 
-        run(alice, "create " + faction);
+        run(alice, "list");
+        String firstPage = alice.allText();
+        alice.clearMessages();
+        run(alice, "list 2");
+        String secondPage = alice.allText();
 
-        Check.equal(faction, factionOf(alice), "faction after creating a new one");
+        Check.contains(firstPage, "List (1/");
+        Check.contains(firstPage, "Use /f list [n] to get page n of list");
+        Check.contains(secondPage, "List (2/");
+        Check.equal(10, ListedNames.of(firstPage).size(), "factions on the first page");
+        Check.that(!ListedNames.of(secondPage).isEmpty(), "the second page is empty:\n" + secondPage);
+        Check.that(ListedNames.of(secondPage).stream().noneMatch(ListedNames.of(firstPage)::contains),
+                "the second page repeats factions from the first page:\n" + firstPage + "\n---\n" + secondPage);
     }
 }

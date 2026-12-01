@@ -15,6 +15,7 @@ public final class PhaseData {
     public static final String FRESH = "fresh";
     public static final String RESTART = "restart";
     public static final String INCOMPATIBLE_DB = "incompatible-db";
+    public static final String CORRUPT_DB = "corrupt-db";
 
     private static final String FILE = "phase-data.properties";
 

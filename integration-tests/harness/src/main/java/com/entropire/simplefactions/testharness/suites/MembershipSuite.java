@@ -12,6 +12,7 @@ import java.util.List;
 
 import com.entropire.simplefactions.testharness.framework.Check;
 import com.entropire.simplefactions.testharness.framework.FakePlayer;
+import com.entropire.simplefactions.testharness.framework.ListedNames;
 import com.entropire.simplefactions.testharness.framework.Suite;
 import com.entropire.simplefactions.testharness.framework.TestCase;
 
@@ -28,7 +29,48 @@ public final class MembershipSuite implements Suite {
                 test("the owner kicks a member", this::kickMember),
                 test("kick tab completion suggests members", this::kickCompletion),
                 test("a member leaves and can create their own faction", this::leaveFaction),
-                test("members are listed with the owner first", this::membersList));
+                test("members are listed with the owner first", this::membersList),
+                test("a member sees their faction's owner with /f owner", this::ownFactionOwner),
+                test("/f members is split into pages of 10, for your own faction and for another", this::membersPages));
+    }
+
+    private void ownFactionOwner() throws Exception {
+        FakePlayer zoe = joinedPlayer("Zoe");
+        FakePlayer bob = joinedPlayer("Bob");
+        String faction = uniqueFactionName("red");
+        run(zoe, "create " + faction);
+        addMember(faction, bob);
+
+        run(bob, "owner");
+
+        Check.equal(List.of(zoe.name()), bob.messages(), "/f owner");
+    }
+
+    private void membersPages() throws Exception {
+        FakePlayer owner = joinedPlayer("Owner");
+        String faction = uniqueFactionName("big");
+        run(owner, "create " + faction);
+        for (int i = 0; i < 10; i++) addMember(faction, joinedPlayer("Member"));
+        FakePlayer outsider = joinedPlayer("Outsider");
+
+        run(owner, "members");
+        String firstPage = owner.allText();
+        owner.clearMessages();
+        run(owner, "members 2");
+        String ownSecondPage = owner.allText();
+        run(outsider, "members " + faction + " 2");
+        String otherSecondPage = outsider.allText();
+
+        Check.contains(firstPage, "Members of " + faction + " (1/2)");
+        Check.equal(10, ListedNames.of(firstPage).size(), "members on the first page");
+        Check.contains(ownSecondPage, "Members of " + faction + " (2/2)");
+        Check.contains(ownSecondPage, "Use /f members [n] to get page n");
+        Check.contains(otherSecondPage, "Members of " + faction + " (2/2)");
+        Check.contains(otherSecondPage, "Use /f members " + faction + " [n] to get page n");
+        List<String> lastMember = ListedNames.of(ownSecondPage);
+        Check.equal(1, lastMember.size(), "members on the second page");
+        Check.that(!ListedNames.of(firstPage).contains(lastMember.get(0)), lastMember.get(0) + " is on both pages");
+        Check.equal(lastMember, ListedNames.of(otherSecondPage), "second page seen from another faction");
     }
 
     private void kickMember() throws Exception {

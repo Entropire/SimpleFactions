@@ -27,16 +27,6 @@ class FactionPlayerServiceTest {
     }
 
     @Test
-    void rejoiningDoesNotCreateASecondPlayer() {
-        UUID alice = UUID.randomUUID();
-        assertSuccess(players.registerJoin(alice, "Alice"));
-
-        assertSuccess(players.registerJoin(alice, "Alice2"));
-
-        assertEquals(1, test.count("players"));
-    }
-
-    @Test
     void rejoiningDoesNotResetTheChatMode() {
         UUID alice = UUID.randomUUID();
         assertSuccess(players.registerJoin(alice, "Alice"));

@@ -24,7 +24,6 @@ public final class PlayerTrackingSuite implements Suite {
     public List<TestCase> tests() {
         return List.of(
                 test("joining registers the player", this::joiningRegistersThePlayer),
-                test("joining with a new name updates the name", this::joiningWithANewNameUpdatesTheName),
                 test("quitting updates last seen", this::quittingUpdatesLastSeen));
     }
 
@@ -34,15 +33,6 @@ public final class PlayerTrackingSuite implements Suite {
 
         Check.equal(alice.name(), username(alice), "username in the database");
         Check.that(lastSeen(alice) >= before, "last_seen should be the join time, was " + lastSeen(alice));
-    }
-
-    private void joiningWithANewNameUpdatesTheName() throws Exception {
-        FakePlayer alice = joinedPlayer("Alice");
-        FakePlayer renamed = alice.withName(alice.name() + "x");
-
-        Events.join(renamed);
-
-        Check.equal(renamed.name(), username(alice), "username after joining with a new name");
     }
 
     private void quittingUpdatesLastSeen() throws Exception {

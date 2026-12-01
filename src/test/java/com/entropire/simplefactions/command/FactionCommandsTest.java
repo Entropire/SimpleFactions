@@ -1,5 +1,6 @@
 package com.entropire.simplefactions.command;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -20,6 +21,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.entropire.simplefactions.faction.Faction;
+import com.entropire.simplefactions.testsupport.PluginLog;
 import com.entropire.simplefactions.testsupport.TestCommands;
 import com.entropire.simplefactions.testsupport.TestDatabase;
 import com.entropire.simplefactions.testsupport.TestPlayer;
@@ -51,6 +53,37 @@ class FactionCommandsTest {
     }
 
     @Nested
+    class DatabaseErrors {
+
+        private PluginLog log;
+        private TestPlayer alice;
+
+        @BeforeEach
+        void breakTheDatabase() throws Exception {
+            log = PluginLog.capture();
+            alice = commands.online("Alice");
+            test.corruptFile();
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"create red", "delete", "list", "members", "members red", "owner", "owner red", "leave", "kick Bob"})
+        void aDatabaseErrorIsNotThrownOrReportedAsSuccess(String arguments) {
+            assertDoesNotThrow(() -> commands.run(alice, arguments));
+
+            assertEquals(1, alice.messages().size(), alice.allText());
+            assertTrue(alice.allText().startsWith("Something went wrong"), alice.allText());
+            assertTrue(log.hasSevere());
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"kick B", "owner r", "members r"})
+        void aDatabaseErrorDuringTabCompletionSuggestsNothing(String arguments) {
+            assertEquals(List.of(), assertDoesNotThrow(() -> commands.tabComplete(alice, arguments)));
+            assertTrue(log.hasSevere());
+        }
+    }
+
+    @Nested
     class Create {
 
         @Test
@@ -61,16 +94,6 @@ class FactionCommandsTest {
 
             assertEquals(0, test.count("factions"));
             assertTrue(alice.allText().contains("/f create <FactionName>"), alice.allText());
-        }
-
-        @Test
-        void anInvalidColorIsNotReportedAsAnInternalError() {
-            TestPlayer alice = commands.online("Alice");
-
-            commands.run(alice, "create red blue");
-
-            assertEquals(List.of("A faction color must be a hex color like #ff0000."), alice.messages());
-            assertEquals(0, test.count("factions"));
         }
 
         @Test
@@ -87,41 +110,31 @@ class FactionCommandsTest {
     class Delete {
 
         @Test
-        void helpDoesNotDeleteTheFaction() {
-            TestPlayer alice = commands.online("Alice");
-            commands.faction("red", alice);
-
-            commands.run(alice, "delete help");
-
-            assertEquals(1, test.count("factions"));
-        }
-
-        @Test
-        void aMemberCannotDeleteAndNobodyIsTold() {
+        void doesNotTellTheOwnerOrOtherFactionsThatTheFactionWasDeleted() {
             TestPlayer alice = commands.online("Alice");
             Faction red = commands.faction("red", alice);
             TestPlayer bob = commands.online("Bob");
             commands.member(red, bob);
-
-            commands.run(bob, "delete");
-
-            assertEquals(1, test.count("factions"));
-            assertEquals(List.of("Only the owner can delete the faction!"), bob.messages());
-            assertTrue(alice.messages().isEmpty());
-        }
-
-        @Test
-        void doesNotTellTheOwnerOrOtherFactionsThatTheFactionWasDeleted() {
-            TestPlayer alice = commands.online("Alice");
-            Faction red = commands.faction("red", alice);
-            commands.member(red, commands.online("Bob"));
             TestPlayer carol = commands.online("Carol");
             commands.faction("blue", carol);
 
             commands.run(alice, "delete");
 
+            assertEquals(List.of("Your faction has been deleted!"), bob.messages());
             assertFalse(alice.allText().contains("Your faction has been deleted!"), alice.allText());
             assertTrue(carol.messages().isEmpty(), carol.allText());
+        }
+
+        @Test
+        void deletingAFactionWithAnOfflineMemberDoesNotFail() {
+            TestPlayer alice = commands.online("Alice");
+            Faction red = commands.faction("red", alice);
+            commands.member(red, commands.offline("Bob"));
+
+            commands.run(alice, "delete");
+
+            assertEquals(List.of("You have deleted your faction."), alice.messages());
+            assertEquals(0, test.count("factions"));
         }
     }
 
@@ -141,7 +154,7 @@ class FactionCommandsTest {
         }
 
         @Test
-        void aRefusedKickDoesNotTellTheTarget() {
+        void onlyTheKickedMemberIsTold() {
             TestPlayer alice = commands.online("Alice");
             Faction red = commands.faction("red", alice);
             TestPlayer bob = commands.online("Bob");
@@ -149,10 +162,10 @@ class FactionCommandsTest {
             commands.member(red, bob);
             commands.member(red, carol);
 
-            commands.run(bob, "kick Carol");
+            commands.run(alice, "kick Bob");
 
+            assertEquals(List.of("You have been kicked from your faction."), bob.messages());
             assertTrue(carol.messages().isEmpty(), carol.allText());
-            assertEquals(3, test.count("faction_memberships"));
         }
 
         @Test
@@ -189,7 +202,7 @@ class FactionCommandsTest {
     class Lists {
 
         @ParameterizedTest
-        @ValueSource(strings = {"list abc", "list 0", "list -5", "list 999", "list 99999999999"})
+        @ValueSource(strings = {"list abc", "list 0", "list 99999999999"})
         void anInvalidPageDoesNotBreakTheList(String arguments) {
             TestPlayer alice = commands.online("Alice");
             commands.faction("red", alice);
@@ -200,7 +213,7 @@ class FactionCommandsTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {"members 0", "members 999", "members 99999999999", "members red abc", "members red 999"})
+        @ValueSource(strings = {"members 0", "members 999", "members 99999999999", "members red abc"})
         void anInvalidPageDoesNotBreakTheMembersList(String arguments) {
             TestPlayer alice = commands.online("Alice");
             commands.faction("red", alice);

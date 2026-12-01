@@ -34,10 +34,6 @@ public final class FakePlayer implements InvocationHandler {
         return new FakePlayer(uuid, name);
     }
 
-    public FakePlayer withName(String newName) {
-        return new FakePlayer(uuid, newName);
-    }
-
     public Player player() {
         return player;
     }

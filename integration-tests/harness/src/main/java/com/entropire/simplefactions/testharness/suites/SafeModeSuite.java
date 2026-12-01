@@ -31,7 +31,8 @@ public final class SafeModeSuite implements Suite {
         return List.of(
                 test("players are told the plugin is disabled and nothing changes", this::playersAreToldItIsDisabled),
                 test("the server log explains the options", this::serverLogExplainsTheOptions),
-                test("'f database reset confirm' from the console brings the plugin back", this::resetBringsThePluginBack));
+                test("'f database reset confirm' from the console brings the plugin back", this::resetBringsThePluginBack),
+                test("the database file is corrupted for the next boot", this::corruptTheDatabase));
     }
 
     private void playersAreToldItIsDisabled() throws Exception {
@@ -66,5 +67,10 @@ public final class SafeModeSuite implements Suite {
         String faction = uniqueFactionName("reset");
         run(alice, "create " + faction);
         Check.equal(faction, factionOf(alice), "faction created after the reset");
+    }
+
+    private void corruptTheDatabase() throws Exception {
+        Files.write(databaseFile().toPath(), "this is not a database\n".repeat(64).getBytes(StandardCharsets.UTF_8));
+        Check.that(databaseFile().length() > 0, "Expected the corrupt database file at " + databaseFile().getPath());
     }
 }

@@ -129,7 +129,7 @@ so one root failure gives one FAIL and clear SKIPs. Tests isolate themselves wit
 instead of wiping the DB between tests.
 
 **Scenarios that need more than one boot** (done in step 6). The runner starts every server
-three times with the same data folder and passes the phase in `SF_TEST_PHASE`:
+four times with the same data folder and passes the phase in `SF_TEST_PHASE`:
 - *fresh:* all feature suites, then `RestartPreparationSuite` saves a faction with a member
   (`PhaseData`).
 - *restart:* `PersistenceSuite` checks the faction, members and players are still there and a
@@ -137,7 +137,10 @@ three times with the same data folder and passes the phase in `SF_TEST_PHASE`:
   schema version 999.
 - *incompatible-db:* `SafeModeSuite` checks players are told the plugin is disabled and
   nothing changes, the server log explains the options, and `f database reset confirm` from
-  the console makes a backup and brings the plugin back.
+  the console makes a backup and brings the plugin back, then overwrites the database file
+  with garbage.
+- *corrupt-db:* the gate only checks the plugin is installed; `PluginLifecycleSuite` checks it
+  disabled itself and logged "Could not set up the database".
 
 **Folia.** The harness already runs on the global region thread. Run every command suite
 there too, so the DB lock and any accidental `Bukkit.getScheduler()` use show up as failures

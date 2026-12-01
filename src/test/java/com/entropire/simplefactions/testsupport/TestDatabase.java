@@ -1,5 +1,7 @@
 package com.entropire.simplefactions.testsupport;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -28,8 +30,11 @@ public final class TestDatabase {
 
     public final Given given;
 
-    private TestDatabase(DataBaseContext db) {
+    private final Path file;
+
+    private TestDatabase(DataBaseContext db, Path file) {
         this.db = db;
+        this.file = file;
         this.factionService = new FactionService(db, factionRepository, membershipRepository);
         this.membershipService = new FactionMembershipService(db, membershipRepository);
         this.playerService = new FactionPlayerService(db, playerRepository);
@@ -37,11 +42,15 @@ public final class TestDatabase {
     }
 
     public static TestDatabase create(Path folder) {
-        DataBaseContext db = new DataBaseContext(folder.resolve("Simple-Faction.db").toString());
+        Path file = folder.resolve("Simple-Faction.db");
+        DataBaseContext db = new DataBaseContext(file.toString());
         Results.assertSuccess(db.initSchema("test"));
-        return new TestDatabase(db);
+        return new TestDatabase(db, file);
     }
 
+    public void corruptFile() throws IOException {
+        Files.writeString(file, "this is not a database\n".repeat(64));
+    }
     public int count(String table) {
         return Integer.parseInt(query("SELECT COUNT(*) FROM " + table));
     }
