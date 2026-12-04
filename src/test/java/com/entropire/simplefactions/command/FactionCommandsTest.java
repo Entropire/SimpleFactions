@@ -42,7 +42,7 @@ class FactionCommandsTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"create red", "delete", "list", "members", "owner", "leave", "kick Bob"})
+    @ValueSource(strings = {"create red", "delete", "list", "members", "owner", "leave", "kick Bob", "modify name blue", "modify color #ff0000", "modify owner Bob"})
     void theConsoleCannotUsePlayerCommands(String arguments) {
         ConsoleCommandSender console = mock(ConsoleCommandSender.class);
         when(console.spigot()).thenReturn(mock(CommandSender.Spigot.class));
@@ -68,7 +68,7 @@ class FactionCommandsTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {"create red", "delete", "list", "members", "members red", "owner", "owner red", "leave", "kick Bob"})
+        @ValueSource(strings = {"create red", "delete", "list", "members", "members red", "owner", "owner red", "leave", "kick Bob", "modify name blue", "modify color #ff0000", "modify owner Bob"})
         void aDatabaseErrorIsNotThrownOrReportedAsSuccess(String arguments) {
             assertDoesNotThrow(() -> commands.run(alice, arguments));
 
@@ -78,7 +78,7 @@ class FactionCommandsTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {"kick B", "owner r", "members r"})
+        @ValueSource(strings = {"kick B", "owner r", "members r", "modify owner B"})
         void aDatabaseErrorDuringTabCompletionSuggestsNothing(String arguments) {
             assertEquals(List.of(), assertDoesNotThrow(() -> commands.tabComplete(alice, arguments)));
             assertTrue(log.hasSevere());
@@ -197,6 +197,61 @@ class FactionCommandsTest {
             commands.member(red, commands.online("Bob"));
 
             assertEquals(List.of(), commands.tabComplete(alice, "kick Bob "));
+        }
+    }
+
+    @Nested
+    class Modify {
+
+        @ParameterizedTest
+        @ValueSource(strings = {"name", "color", "owner"})
+        void withoutAValueChangesNothing(String subcommand) {
+            TestPlayer alice = commands.online("Alice");
+            Faction red = commands.faction("red", alice);
+            commands.member(red, commands.online("Bob"));
+
+            commands.run(alice, "modify " + subcommand);
+
+            assertTrue(alice.allText().contains("/f modify " + subcommand + " <"), alice.allText());
+            assertEquals("red", test.query("SELECT name FROM factions"));
+            assertEquals("#ffffff", test.query("SELECT color FROM factions"));
+            assertEquals("OWNER", test.query("SELECT role FROM faction_memberships WHERE player_uuid = ?", alice.uuid.toString()));
+        }
+
+        @Test
+        void onlyTheNewOwnerIsTold() {
+            TestPlayer alice = commands.online("Alice");
+            Faction red = commands.faction("red", alice);
+            TestPlayer bob = commands.online("Bob");
+            TestPlayer carol = commands.online("Carol");
+            commands.member(red, bob);
+            commands.member(red, carol);
+
+            commands.run(alice, "modify owner Bob");
+
+            assertEquals(List.of("You are now the owner of your faction."), bob.messages());
+            assertTrue(carol.messages().isEmpty(), carol.allText());
+        }
+
+        @Test
+        void transferringToAnOfflineMemberDoesNotFail() {
+            TestPlayer alice = commands.online("Alice");
+            Faction red = commands.faction("red", alice);
+            commands.member(red, commands.offline("Bob"));
+
+            commands.run(alice, "modify owner Bob");
+
+            assertEquals(List.of("You have transferred the faction ownership to Bob."), alice.messages());
+        }
+
+        @Test
+        void ownerTabCompletionDoesNotSuggestYourself() {
+            TestPlayer alice = commands.online("Alice");
+            Faction red = commands.faction("red", alice);
+            commands.member(red, commands.online("Bob"));
+
+            assertEquals(List.of("Bob"), commands.tabComplete(alice, "modify owner "));
+            assertEquals(List.of(), commands.tabComplete(alice, "modify owner Bob "));
         }
     }
 

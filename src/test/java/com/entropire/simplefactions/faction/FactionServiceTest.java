@@ -137,6 +137,81 @@ class FactionServiceTest {
     }
 
     @Nested
+    class Rename {
+
+        @ParameterizedTest
+        @ValueSource(strings = {"ab", "abcdefghijklmnopq", "Blue", "blue team"})
+        void rejectsInvalidNames(String name) {
+            UUID alice = given.player("Alice");
+            Faction red = given.faction("red", alice);
+
+            assertFailure(factions.setFactionName(alice, name),
+                    "A faction name must be 3-16 characters: lowercase letters, numbers or _.");
+            assertEquals("red", nameOf(red));
+        }
+
+        @Test
+        void rejectsANameTakenByAnotherFaction() {
+            UUID alice = given.player("Alice");
+            Faction red = given.faction("red", alice);
+            given.faction("blue", given.player("Bob"));
+
+            assertFailure(factions.setFactionName(alice, "blue"), "That faction name is already taken.");
+            assertEquals("red", nameOf(red));
+        }
+
+        @Test
+        void onlyTheOwnerCanRename() {
+            Faction red = given.faction("red", given.player("Alice"));
+            UUID bob = given.memberOf(red, "Bob");
+
+            assertFailure(factions.setFactionName(bob, "blue"), "Only the owner can rename the faction.");
+            assertEquals("red", nameOf(red));
+        }
+
+        @Test
+        void rejectsAPlayerWithoutFaction() {
+            assertFailure(factions.setFactionName(given.player("Alice"), "blue"), "You are not in a faction.");
+        }
+
+        private String nameOf(Faction faction) {
+            return test.query("SELECT name FROM factions WHERE uuid = ?", faction.uuid().toString());
+        }
+    }
+
+    @Nested
+    class ChangeColor {
+
+        @ParameterizedTest
+        @ValueSource(strings = {"blue", "#fff", "ff0000", "#gggggg"})
+        void rejectsInvalidColors(String color) {
+            UUID alice = given.player("Alice");
+            Faction red = given.faction("red", alice);
+
+            assertFailure(factions.setFactionColor(alice, color), "A faction color must be a hex color like #ff0000.");
+            assertEquals("#ffffff", colorOf(red));
+        }
+
+        @Test
+        void onlyTheOwnerCanChangeTheColor() {
+            Faction red = given.faction("red", given.player("Alice"));
+            UUID bob = given.memberOf(red, "Bob");
+
+            assertFailure(factions.setFactionColor(bob, "#ff0000"), "Only the owner can change the faction color.");
+            assertEquals("#ffffff", colorOf(red));
+        }
+
+        @Test
+        void rejectsAPlayerWithoutFaction() {
+            assertFailure(factions.setFactionColor(given.player("Alice"), "#ff0000"), "You are not in a faction.");
+        }
+
+        private String colorOf(Faction faction) {
+            return test.query("SELECT color FROM factions WHERE uuid = ?", faction.uuid().toString());
+        }
+    }
+
+    @Nested
     class ListFactions {
 
         @Test

@@ -111,6 +111,75 @@ class FactionMembershipServiceTest {
     }
 
     @Nested
+    class TransferOwnership {
+
+        @Test
+        void onlyTheOwnerCanTransfer() {
+            UUID alice = given.player("Alice");
+            Faction red = given.faction("red", alice);
+            UUID bob = given.memberOf(red, "Bob");
+            UUID carol = given.memberOf(red, "Carol");
+
+            assertFailure(memberships.setFactionOwner(bob, "Carol"),
+                    "Only the owner can transfer the faction ownership.");
+            assertEquals(Role.OWNER, membershipOf(alice).orElseThrow().role());
+            assertEquals(Role.MEMBER, membershipOf(carol).orElseThrow().role());
+        }
+
+        @Test
+        void theOwnerCantTransferToThemselves() {
+            UUID alice = given.player("Alice");
+            given.faction("red", alice);
+
+            assertFailure(memberships.setFactionOwner(alice, "Alice"), "You are already the owner of your faction.");
+            assertEquals(Role.OWNER, membershipOf(alice).orElseThrow().role());
+        }
+
+        @Test
+        void cantTransferToAMemberOfAnotherFaction() {
+            UUID alice = given.player("Alice");
+            given.faction("red", alice);
+            Faction blue = given.faction("blue", given.player("Carol"));
+            UUID dave = given.memberOf(blue, "Dave");
+
+            assertFailure(memberships.setFactionOwner(alice, "Dave"), "Dave is not in your faction.");
+            assertEquals(Role.OWNER, membershipOf(alice).orElseThrow().role());
+            assertEquals(Role.MEMBER, membershipOf(dave).orElseThrow().role());
+        }
+
+        @Test
+        void rejectsAPlayerWithoutFactionOrAnUnknownName() {
+            UUID alice = given.player("Alice");
+            given.faction("red", alice);
+            given.player("Bob");
+
+            assertFailure(memberships.setFactionOwner(alice, "Bob"), "Bob is not in your faction.");
+            assertFailure(memberships.setFactionOwner(alice, "Nobody"), "Nobody is not in your faction.");
+            assertEquals(Role.OWNER, membershipOf(alice).orElseThrow().role());
+        }
+
+        @Test
+        void rejectsAnOwnerWithoutFaction() {
+            given.player("Bob");
+
+            assertFailure(memberships.setFactionOwner(given.player("Alice"), "Bob"), "You are not in a faction.");
+        }
+
+        @Test
+        void doesNotChangeTheRolesOfOtherMembers() {
+            UUID alice = given.player("Alice");
+            Faction red = given.faction("red", alice);
+            given.memberOf(red, "Bob");
+            UUID carol = given.memberOf(red, "Carol");
+
+            assertSuccess(memberships.setFactionOwner(alice, "Bob"));
+
+            assertEquals(Role.MEMBER, membershipOf(carol).orElseThrow().role());
+            assertEquals("1", test.query("SELECT COUNT(*) FROM faction_memberships WHERE role = 'OWNER'"));
+        }
+    }
+
+    @Nested
     class MemberNameCompletion {
 
         @Test

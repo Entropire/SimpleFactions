@@ -31,7 +31,9 @@ public final class MembershipSuite implements Suite {
                 test("a member leaves and can create their own faction", this::leaveFaction),
                 test("members are listed with the owner first", this::membersList),
                 test("a member sees their faction's owner with /f owner", this::ownFactionOwner),
-                test("/f members is split into pages of 10, for your own faction and for another", this::membersPages));
+                test("/f members is split into pages of 10, for your own faction and for another", this::membersPages),
+                test("the owner transfers ownership to a member and can then leave", this::transferOwnership),
+                test("modify owner tab completion suggests members", this::transferCompletion));
     }
 
     private void ownFactionOwner() throws Exception {
@@ -44,6 +46,35 @@ public final class MembershipSuite implements Suite {
         run(bob, "owner");
 
         Check.equal(List.of("The owner of your faction is " + zoe.name() + "."), bob.messages(), "/f owner");
+    }
+
+    private void transferOwnership() throws Exception {
+        FakePlayer alice = joinedPlayer("Alice");
+        FakePlayer bob = joinedPlayer("Bob");
+        String faction = uniqueFactionName("red");
+        run(alice, "create " + faction);
+        addMember(faction, bob);
+        alice.clearMessages();
+
+        run(alice, "modify owner " + bob.name());
+
+        Check.equal(List.of("You have transferred the faction ownership to " + bob.name() + "."), alice.messages(), "/f modify owner");
+        run(bob, "owner");
+        Check.equal(List.of("The owner of your faction is " + bob.name() + "."), bob.messages(), "/f owner after the transfer");
+        alice.clearMessages();
+        run(alice, "leave");
+        Check.contains(alice.allText(), "You have left your faction.");
+        Check.equal(faction, factionOf(bob), "faction of the new owner after the old owner left");
+    }
+
+    private void transferCompletion() throws Exception {
+        FakePlayer alice = joinedPlayer("Alice");
+        FakePlayer bob = joinedPlayer("Bob");
+        String faction = uniqueFactionName("red");
+        run(alice, "create " + faction);
+        addMember(faction, bob);
+
+        Check.containsItem(tabComplete(alice, "modify owner " + bob.name().substring(0, 2)), bob.name(), "completions for /f modify owner");
     }
 
     private void membersPages() throws Exception {

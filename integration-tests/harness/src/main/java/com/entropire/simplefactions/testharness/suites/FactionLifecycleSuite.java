@@ -3,6 +3,7 @@ package com.entropire.simplefactions.testharness.suites;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.addMember;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.factionOf;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.joinedPlayer;
+import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.query;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.run;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.tabComplete;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.uniqueFactionName;
@@ -29,7 +30,8 @@ public final class FactionLifecycleSuite implements Suite {
                 test("a player creates a faction and finds it in list, owner and members", this::createAndLookUp),
                 test("owner and members tab completion suggest faction names", this::factionNameCompletion),
                 test("the owner deletes the faction and every member ends up without one", this::deleteFaction),
-                test("/f list is split into pages of 10", this::listPages));
+                test("/f list is split into pages of 10", this::listPages),
+                test("the owner renames the faction and changes its color", this::modifyNameAndColor));
     }
 
     private void createAndLookUp() throws Exception {
@@ -78,6 +80,26 @@ public final class FactionLifecycleSuite implements Suite {
         alice.clearMessages();
         run(alice, "owner " + faction);
         Check.contains(alice.allText(), "There is no faction named " + faction + ".");
+    }
+
+    private void modifyNameAndColor() throws Exception {
+        FakePlayer alice = joinedPlayer("Alice");
+        String faction = uniqueFactionName("red");
+        String renamed = uniqueFactionName("blue");
+        run(alice, "create " + faction);
+        alice.clearMessages();
+
+        run(alice, "modify name " + renamed);
+        Check.equal(List.of("Your faction has been renamed to " + renamed + "."), alice.messages(), "/f modify name");
+        Check.equal(renamed, factionOf(alice), "faction of the owner after renaming");
+        alice.clearMessages();
+        run(alice, "owner " + faction);
+        Check.contains(alice.allText(), "There is no faction named " + faction + ".");
+
+        alice.clearMessages();
+        run(alice, "modify color #FF0000");
+        Check.equal(List.of("Your faction color has been changed to #ff0000."), alice.messages(), "/f modify color");
+        Check.equal("#ff0000", query("SELECT color FROM factions WHERE name = ?", renamed), "color of the faction");
     }
 
     private void listPages() throws Exception {
