@@ -8,6 +8,7 @@ import com.entropire.simplefactions.faction.membership.FactionMembership;
 import com.entropire.simplefactions.objects.Pageable;
 import com.entropire.simplefactions.objects.Result;
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.List;
@@ -18,14 +19,14 @@ public class KickCommand extends PlayerCommandNode {
     private final FactionMembershipService membershipService;
 
     public KickCommand(FactionMembershipService membershipService) {
-        super("kick", "Kick a member from your faction.");
+        super("kick", "Kick a member from your faction.", "simplefactions.kick");
         this.membershipService = membershipService;
     }
 
     @Override
     public boolean execute(Player player, String[] args) {
         if (args.length == 0) {
-            help(args).sendTo(player);
+            help(player, args).sendTo(player);
             return true;
         }
 
@@ -63,7 +64,7 @@ public class KickCommand extends PlayerCommandNode {
     }
 
     @Override
-    public ChatMessage help(String[] args) {
+    public ChatMessage help(CommandSender sender, String[] args) {
         return new ChatMessage().text("/f kick <member name>");
     }
 }

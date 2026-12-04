@@ -2,13 +2,14 @@ package com.entropire.simplefactions.command.simplefaction.modify;
 
 import com.entropire.simplefactions.chat.ChatMessage;
 import com.entropire.simplefactions.command.PlayerCommandNode;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.List;
 
 public class ModifyColorCommand extends PlayerCommandNode {
     public ModifyColorCommand() {
-        super("color", "Modify the color of your faction.");
+        super("color", "Modify the color of your faction.", "simplefactions.modify.color");
     }
 
     @Override
@@ -22,7 +23,7 @@ public class ModifyColorCommand extends PlayerCommandNode {
     }
 
     @Override
-    public ChatMessage help(String[] args) {
+    public ChatMessage help(CommandSender sender, String[] args) {
         return new ChatMessage().text("/f modify color <color name | hash code>");
     }
 }

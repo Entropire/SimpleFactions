@@ -15,7 +15,7 @@ public class SimpleFactionCommand extends PlayerCommandNode {
     private static final int HELP_PAGE_SIZE = 10;
 
     public SimpleFactionCommand(FactionService factionService, FactionMembershipService membershipService){
-        super("simplefactions", "");
+        super("simplefactions", "", "simplefactions.use");
         register(new CreateCommand(factionService));
         register(new DeleteCommand(factionService));
         register(new ListCommand(factionService));
@@ -37,8 +37,8 @@ public class SimpleFactionCommand extends PlayerCommandNode {
     }
 
     @Override
-    public ChatMessage help(String[] args) {
-        List<CommandNode> children = getChildren();
+    public ChatMessage help(CommandSender sender, String[] args) {
+        List<CommandNode> children = getChildren(sender);
         int maxPage = Math.max(1, (children.size() + HELP_PAGE_SIZE - 1) / HELP_PAGE_SIZE);
         int page = Math.max(0, Math.min(parsePage(args) - 1, maxPage - 1));
 

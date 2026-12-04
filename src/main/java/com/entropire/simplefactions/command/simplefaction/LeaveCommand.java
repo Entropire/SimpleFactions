@@ -6,6 +6,7 @@ import com.entropire.simplefactions.SimpleFactions;
 import com.entropire.simplefactions.chat.ChatMessage;
 import com.entropire.simplefactions.faction.membership.FactionMembership;
 import com.entropire.simplefactions.objects.Result;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.List;
@@ -16,7 +17,7 @@ public class LeaveCommand extends PlayerCommandNode {
     private final FactionMembershipService membershipService;
 
     public LeaveCommand(FactionMembershipService membershipService) {
-        super("leave", "Leave your faction.");
+        super("leave", "Leave your faction.", "simplefactions.leave");
         this.membershipService = membershipService;
     }
 
@@ -41,7 +42,7 @@ public class LeaveCommand extends PlayerCommandNode {
     }
 
     @Override
-    public ChatMessage help(String[] args) {
+    public ChatMessage help(CommandSender sender, String[] args) {
         return new ChatMessage().text("/f leave");
     }
 }

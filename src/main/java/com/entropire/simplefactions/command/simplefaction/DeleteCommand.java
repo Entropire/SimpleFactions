@@ -9,6 +9,7 @@ import com.entropire.simplefactions.chat.ChatMessage;
 import com.entropire.simplefactions.command.PlayerCommandNode;
 import com.entropire.simplefactions.objects.Result;
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import com.entropire.simplefactions.faction.FactionService;
@@ -18,7 +19,7 @@ public class DeleteCommand extends PlayerCommandNode {
     private final FactionService factionService;
 
     public DeleteCommand(FactionService factionService){
-        super("delete", "Delete your faction.");
+        super("delete", "Delete your faction.", "simplefactions.delete");
         this.factionService = factionService;
     }
     
@@ -47,7 +48,7 @@ public class DeleteCommand extends PlayerCommandNode {
     }
 
     @Override
-    public ChatMessage help(String[] args) {
+    public ChatMessage help(CommandSender sender, String[] args) {
         return new ChatMessage().text("/f delete");
     }
 }

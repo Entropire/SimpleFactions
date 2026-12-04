@@ -20,7 +20,7 @@ public class OwnerCommand extends PlayerCommandNode {
     private final FactionService factionService;
     
     public OwnerCommand(FactionService factionService){
-        super("owner", "Return the owner of the faction.");
+        super("owner", "Return the owner of the faction.", "simplefactions.owner");
         this.factionService = factionService;
     }
 
@@ -54,7 +54,7 @@ public class OwnerCommand extends PlayerCommandNode {
     }
 
     @Override
-    public ChatMessage help(String[] args) {
+    public ChatMessage help(CommandSender sender, String[] args) {
         return new ChatMessage().text("/f owner <faction name>");
     }
 }

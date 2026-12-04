@@ -1,17 +1,19 @@
 package com.entropire.simplefactions.command.simplefaction;
 
 import com.entropire.simplefactions.chat.ChatMessage;
+import com.entropire.simplefactions.command.CommandNode;
 import com.entropire.simplefactions.command.PlayerCommandNode;
 import com.entropire.simplefactions.command.simplefaction.modify.ModifyColorCommand;
 import com.entropire.simplefactions.command.simplefaction.modify.ModifyNameCommand;
 import com.entropire.simplefactions.command.simplefaction.modify.ModifyOwnerCommand;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.List;
 
 public class ModifyCommand extends PlayerCommandNode {
     public ModifyCommand() {
-        super("modify", "Modify your faction.");
+        super("modify", "Modify your faction.", "simplefactions.modify");
         register(new ModifyOwnerCommand());
         register(new ModifyColorCommand());
         register(new ModifyNameCommand());
@@ -19,7 +21,7 @@ public class ModifyCommand extends PlayerCommandNode {
 
     @Override
     public boolean execute(Player player, String[] args) {
-        help(args).sendTo(player);
+        help(player, args).sendTo(player);
         return true;
     }
 
@@ -29,7 +31,8 @@ public class ModifyCommand extends PlayerCommandNode {
     }
 
     @Override
-    public ChatMessage help(String[] args) {
-        return new ChatMessage().text("/f modify <owner|color|name>");
+    public ChatMessage help(CommandSender sender, String[] args) {
+        String options = String.join("|", getChildren(sender).stream().map(CommandNode::getCommandName).sorted().toList());
+        return new ChatMessage().text("/f modify <" + options + ">");
     }
 }

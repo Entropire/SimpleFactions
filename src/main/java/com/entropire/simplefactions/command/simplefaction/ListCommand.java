@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.logging.Level;
 
 import com.entropire.simplefactions.command.PlayerCommandNode;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import com.entropire.simplefactions.faction.FactionService;
@@ -18,7 +19,7 @@ public class ListCommand extends PlayerCommandNode {
     private final FactionService factionService;
     
     public ListCommand(FactionService factionService){
-        super("list", "Returns the list of factions.");
+        super("list", "Returns the list of factions.", "simplefactions.list");
         this.factionService = factionService;
     }
 
@@ -67,7 +68,7 @@ public class ListCommand extends PlayerCommandNode {
     }
 
     @Override
-    public ChatMessage help(String[] args) {
+    public ChatMessage help(CommandSender sender, String[] args) {
         return new ChatMessage().text("/f list [page]");
     }
 }

@@ -2,12 +2,13 @@ package com.entropire.simplefactions.command;
 
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
 public abstract class PlayerCommandNode extends CommandNode {
-    public PlayerCommandNode(String commandName, String commandDescription) {
-        super(commandName, commandDescription);
+    public PlayerCommandNode(String commandName, String commandDescription, @Nullable String permission) {
+        super(commandName, commandDescription, permission);
     }
 
     @Override

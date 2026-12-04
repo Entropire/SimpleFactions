@@ -8,6 +8,7 @@ import com.entropire.simplefactions.faction.FactionMembersPage;
 import com.entropire.simplefactions.objects.Pageable;
 import com.entropire.simplefactions.objects.Result;
 import com.entropire.simplefactions.player.FactionPlayer;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.List;
@@ -18,7 +19,7 @@ public class MembersCommand extends PlayerCommandNode {
     private final FactionService factionService;
 
     public MembersCommand(FactionService factionService) {
-        super("members", "Return the list of members of a faction.");
+        super("members", "Return the list of members of a faction.", "simplefactions.members");
         this.factionService = factionService;
     }
 
@@ -94,7 +95,7 @@ public class MembersCommand extends PlayerCommandNode {
     }
 
     @Override
-    public ChatMessage help(String[] args) {
+    public ChatMessage help(CommandSender sender, String[] args) {
         return new ChatMessage().text("/f members <faction name> [page]");
     }
 }

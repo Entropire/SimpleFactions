@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -45,10 +46,11 @@ class FactionCommandsTest {
     void theConsoleCannotUsePlayerCommands(String arguments) {
         ConsoleCommandSender console = mock(ConsoleCommandSender.class);
         when(console.spigot()).thenReturn(mock(CommandSender.Spigot.class));
+        when(console.hasPermission(anyString())).thenReturn(true);
 
         commands.run(console, arguments);
 
-        verify(console).sendMessage("Only players can preform this command!");
+        verify(console).sendMessage("Only players can perform this command!");
         assertEquals(0, test.count("factions"));
     }
 

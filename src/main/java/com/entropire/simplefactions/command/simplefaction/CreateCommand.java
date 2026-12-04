@@ -8,6 +8,7 @@ import com.entropire.simplefactions.chat.ChatMessage;
 import com.entropire.simplefactions.command.PlayerCommandNode;
 import com.entropire.simplefactions.faction.Faction;
 import com.entropire.simplefactions.objects.Result;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import com.entropire.simplefactions.faction.FactionService;
@@ -17,14 +18,14 @@ public class CreateCommand extends PlayerCommandNode {
     private final FactionService factionService;
     
     public CreateCommand(FactionService factionService){
-        super("create", "Create a new faction.");
+        super("create", "Create a new faction.", "simplefactions.create");
         this.factionService = factionService;
     }
 
     @Override
     public boolean execute(Player player, String[] args){
         if(args.length < 1){
-            help(args).sendTo(player);
+            help(player, args).sendTo(player);
             return true;
         }
 
@@ -49,7 +50,7 @@ public class CreateCommand extends PlayerCommandNode {
     }
 
     @Override
-    public ChatMessage help(String[] args) {
+    public ChatMessage help(CommandSender sender, String[] args) {
         return new ChatMessage().text("/f create <FactionName>");
     }
 }
