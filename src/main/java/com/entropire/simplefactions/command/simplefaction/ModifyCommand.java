@@ -1,0 +1,35 @@
+package com.entropire.simplefactions.command.simplefaction;
+
+import com.entropire.simplefactions.chat.ChatMessage;
+import com.entropire.simplefactions.command.PlayerCommandNode;
+import com.entropire.simplefactions.command.simplefaction.modify.ModifyColorCommand;
+import com.entropire.simplefactions.command.simplefaction.modify.ModifyNameCommand;
+import com.entropire.simplefactions.command.simplefaction.modify.ModifyOwnerCommand;
+import org.bukkit.entity.Player;
+
+import java.util.List;
+
+public class ModifyCommand extends PlayerCommandNode {
+    public ModifyCommand() {
+        super("modify", "Modify your faction.");
+        register(new ModifyOwnerCommand());
+        register(new ModifyColorCommand());
+        register(new ModifyNameCommand());
+    }
+
+    @Override
+    public boolean execute(Player player, String[] args) {
+        help(args).sendTo(player);
+        return true;
+    }
+
+    @Override
+    public List<String> tabComplete(Player player, String[] args) {
+        return List.of();
+    }
+
+    @Override
+    public ChatMessage help(String[] args) {
+        return new ChatMessage().text("/f modify <owner|color|name>");
+    }
+}

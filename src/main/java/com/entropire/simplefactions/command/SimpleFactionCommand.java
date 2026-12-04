@@ -23,6 +23,7 @@ public class SimpleFactionCommand extends PlayerCommandNode {
         register(new MembersCommand(factionService));
         register(new LeaveCommand(membershipService));
         register(new KickCommand(membershipService));
+        register(new ModifyCommand());
     }
 
     @Override
