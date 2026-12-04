@@ -1,4 +1,4 @@
-package com.entropire.simplefactions.command.sub;
+package com.entropire.simplefactions.command.simplefaction;
 
 import java.util.List;
 import java.util.logging.Level;

@@ -1,4 +1,4 @@
-package com.entropire.simplefactions.command.sub;
+package com.entropire.simplefactions.command.simplefaction;
 
 import com.entropire.simplefactions.faction.membership.FactionMembershipService;
 import com.entropire.simplefactions.SimpleFactions;

@@ -3,7 +3,7 @@ package com.entropire.simplefactions.command;
 import java.util.List;
 
 import com.entropire.simplefactions.chat.ChatMessage;
-import com.entropire.simplefactions.command.sub.*;
+import com.entropire.simplefactions.command.simplefaction.*;
 import org.bukkit.command.CommandSender;
 
 import com.entropire.simplefactions.faction.FactionService;
