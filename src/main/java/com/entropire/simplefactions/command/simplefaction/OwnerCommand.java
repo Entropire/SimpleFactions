@@ -5,6 +5,7 @@ import java.util.logging.Level;
 
 import com.entropire.simplefactions.SimpleFactions;
 import com.entropire.simplefactions.chat.ChatMessage;
+import com.entropire.simplefactions.command.PlayerCommandNode;
 import com.entropire.simplefactions.objects.Pageable;
 import com.entropire.simplefactions.objects.Result;
 import org.bukkit.command.CommandSender;
@@ -14,7 +15,7 @@ import com.entropire.simplefactions.faction.FactionService;
 import com.entropire.simplefactions.command.CommandNode;
 import com.entropire.simplefactions.player.FactionPlayer;
 
-public class OwnerCommand extends CommandNode {
+public class OwnerCommand extends PlayerCommandNode {
     
     private final FactionService factionService;
     
@@ -24,13 +25,7 @@ public class OwnerCommand extends CommandNode {
     }
 
     @Override
-    public boolean execute(CommandSender sender, String[] args){
-        if (!(sender instanceof Player player))
-        {  
-            sender.sendMessage("Only players can preform this command!");
-            return true;
-        }
-
+    public boolean execute(Player player, String[] args){
         Result<FactionPlayer> result = args.length < 1
                 ? factionService.getPlayerFactionOwner(player.getUniqueId())
                 : factionService.getFactionOwner(args[0]);
@@ -47,7 +42,7 @@ public class OwnerCommand extends CommandNode {
     }
 
     @Override
-    public List<String> tabComplete(CommandSender sender, String[] args) {
+    public List<String> tabComplete(Player player, String[] args) {
         if (args.length != 1 || args[0].isEmpty()) return List.of();
 
         Result<Pageable<String>> result = factionService.getFactionNames(new Pageable<>(0, 20), args[0]);

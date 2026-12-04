@@ -6,15 +6,14 @@ import java.util.logging.Level;
 
 import com.entropire.simplefactions.SimpleFactions;
 import com.entropire.simplefactions.chat.ChatMessage;
+import com.entropire.simplefactions.command.PlayerCommandNode;
 import com.entropire.simplefactions.objects.Result;
 import org.bukkit.Bukkit;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import com.entropire.simplefactions.faction.FactionService;
-import com.entropire.simplefactions.command.CommandNode;
 
-public class DeleteCommand extends CommandNode{
+public class DeleteCommand extends PlayerCommandNode {
 
     private final FactionService factionService;
 
@@ -24,13 +23,7 @@ public class DeleteCommand extends CommandNode{
     }
     
     @Override
-    public boolean execute(CommandSender sender, String[] args){
-        if (!(sender instanceof Player player))
-        {
-            sender.sendMessage("Only players can preform this command!");
-            return false;
-        }
-        
+    public boolean execute(Player player, String[] args){
         Result<List<UUID>> result = factionService.deleteFaction(player.getUniqueId());
         if (result instanceof Result.Success<List<UUID>> success) {
             player.sendMessage("You have deleted your faction.");
@@ -49,7 +42,7 @@ public class DeleteCommand extends CommandNode{
     }
 
     @Override
-    public List<String> tabComplete(CommandSender sender, String[] args){
+    public List<String> tabComplete(Player player, String[] args){
         return List.of();
     }
 

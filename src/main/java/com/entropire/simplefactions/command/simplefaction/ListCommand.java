@@ -3,18 +3,17 @@ package com.entropire.simplefactions.command.simplefaction;
 import java.util.List;
 import java.util.logging.Level;
 
-import org.bukkit.command.CommandSender;
+import com.entropire.simplefactions.command.PlayerCommandNode;
 import org.bukkit.entity.Player;
 
 import com.entropire.simplefactions.faction.FactionService;
 import com.entropire.simplefactions.chat.ChatMessage;
-import com.entropire.simplefactions.command.CommandNode;
 import com.entropire.simplefactions.faction.Faction;
 import com.entropire.simplefactions.objects.Pageable;
 import com.entropire.simplefactions.objects.Result;
 import com.entropire.simplefactions.SimpleFactions;
 
-public class ListCommand extends CommandNode {
+public class ListCommand extends PlayerCommandNode {
 
     private final FactionService factionService;
     
@@ -24,13 +23,7 @@ public class ListCommand extends CommandNode {
     }
 
     @Override
-    public boolean execute(CommandSender sender, String[] args){
-        if (!(sender instanceof Player player))
-        {
-            sender.sendMessage("Only players can preform this command!");
-            return false;
-        }
-
+    public boolean execute(Player player, String[] args){
         int pageRequest;
         try{
             pageRequest = Integer.parseInt(args[0]);
@@ -64,12 +57,12 @@ public class ListCommand extends CommandNode {
         .list(factionsPage.items().stream().map(faction -> faction.name().value()).toArray(String[]::new))
         .title(null);
 
-        message.sendTo(sender);
+        message.sendTo(player);
         return true;
     }
 
     @Override
-    public List<String> tabComplete(CommandSender sender, String[] args){
+    public List<String> tabComplete(Player player, String[] args){
         return List.of();
     }
 

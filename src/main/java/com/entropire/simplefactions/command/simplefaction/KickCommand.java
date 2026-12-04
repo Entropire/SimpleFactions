@@ -1,20 +1,19 @@
 package com.entropire.simplefactions.command.simplefaction;
 
+import com.entropire.simplefactions.command.PlayerCommandNode;
 import com.entropire.simplefactions.faction.membership.FactionMembershipService;
 import com.entropire.simplefactions.SimpleFactions;
 import com.entropire.simplefactions.chat.ChatMessage;
-import com.entropire.simplefactions.command.CommandNode;
 import com.entropire.simplefactions.faction.membership.FactionMembership;
 import com.entropire.simplefactions.objects.Pageable;
 import com.entropire.simplefactions.objects.Result;
 import org.bukkit.Bukkit;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.List;
 import java.util.logging.Level;
 
-public class KickCommand extends CommandNode {
+public class KickCommand extends PlayerCommandNode {
 
     private final FactionMembershipService membershipService;
 
@@ -24,13 +23,7 @@ public class KickCommand extends CommandNode {
     }
 
     @Override
-    public boolean execute(CommandSender sender, String[] args) {
-        if (!(sender instanceof Player player))
-        {
-            sender.sendMessage("Only players can preform this command!");
-            return true;
-        }
-
+    public boolean execute(Player player, String[] args) {
         if (args.length == 0) {
             help(args).sendTo(player);
             return true;
@@ -54,8 +47,7 @@ public class KickCommand extends CommandNode {
     }
 
     @Override
-    public List<String> tabComplete(CommandSender sender, String[] args) {
-        if (!(sender instanceof Player player)) return List.of();
+    public List<String> tabComplete(Player player, String[] args) {
         if (args.length != 1) return List.of();
 
         Result<Pageable<String>> result = membershipService.getFactionMemberNames(new Pageable<>(0, 20), player.getUniqueId(), args[0]);

@@ -8,8 +8,9 @@ import org.bukkit.command.CommandSender;
 
 import com.entropire.simplefactions.faction.FactionService;
 import com.entropire.simplefactions.faction.membership.FactionMembershipService;
+import org.bukkit.entity.Player;
 
-public class SimpleFactionCommand extends CommandNode {
+public class SimpleFactionCommand extends PlayerCommandNode {
 
     private static final int HELP_PAGE_SIZE = 10;
 
@@ -25,12 +26,12 @@ public class SimpleFactionCommand extends CommandNode {
     }
 
     @Override
-    public boolean execute(CommandSender sender, String[] args){
+    public boolean execute(Player player, String[] args){
         return true;
     }
 
     @Override
-    public List<String> tabComplete(CommandSender sender, String[] args){
+    public List<String> tabComplete(Player player, String[] args){
         return List.of();
     }
 

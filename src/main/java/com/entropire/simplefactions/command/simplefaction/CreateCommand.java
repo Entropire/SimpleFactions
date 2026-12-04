@@ -5,15 +5,14 @@ import java.util.logging.Level;
 
 import com.entropire.simplefactions.SimpleFactions;
 import com.entropire.simplefactions.chat.ChatMessage;
+import com.entropire.simplefactions.command.PlayerCommandNode;
 import com.entropire.simplefactions.faction.Faction;
 import com.entropire.simplefactions.objects.Result;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import com.entropire.simplefactions.faction.FactionService;
-import com.entropire.simplefactions.command.CommandNode;
 
-public class CreateCommand extends CommandNode{
+public class CreateCommand extends PlayerCommandNode {
     
     private final FactionService factionService;
     
@@ -23,13 +22,7 @@ public class CreateCommand extends CommandNode{
     }
 
     @Override
-    public boolean execute(CommandSender sender, String[] args){
-        if (!(sender instanceof Player player))
-        {
-            sender.sendMessage("Only players can preform this command!");
-            return false;
-        }
-        
+    public boolean execute(Player player, String[] args){
         if(args.length < 1){
             help(args).sendTo(player);
             return true;
@@ -51,7 +44,7 @@ public class CreateCommand extends CommandNode{
     }
 
     @Override
-    public List<String> tabComplete(CommandSender sender, String[] args){
+    public List<String> tabComplete(Player player, String[] args){
         return List.of();
     }
 
