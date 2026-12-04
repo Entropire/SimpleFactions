@@ -58,7 +58,7 @@ public final class SafeModeSuite implements Suite {
 
         run(console.sender(), "database reset confirm");
 
-        Check.contains(console.allText(), "Database reset.");
+        Check.contains(console.allText(), "The database has been reset.");
         Check.contains(console.allText(), "SimpleFactions is enabled again.");
         File[] backups = databaseFile().getParentFile().listFiles((dir, name) -> name.startsWith("Simple-Faction.db.backup-"));
         Check.that(backups != null && backups.length == 1, "Expected one backup of the old database next to the new one");

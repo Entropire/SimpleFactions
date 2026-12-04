@@ -14,7 +14,7 @@ public abstract class PlayerCommandNode extends CommandNode {
     @Override
     public final boolean execute(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage("Only players can perform this command!");
+            sender.sendMessage("Only players can use this command.");
             return true;
         }
         return execute(player, args);

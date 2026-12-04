@@ -19,7 +19,7 @@ public class MembersCommand extends PlayerCommandNode {
     private final FactionService factionService;
 
     public MembersCommand(FactionService factionService) {
-        super("members", "Return the list of members of a faction.", "simplefactions.members");
+        super("members", "List the members of a faction.", "simplefactions.members");
         this.factionService = factionService;
     }
 
@@ -57,8 +57,8 @@ public class MembersCommand extends PlayerCommandNode {
                         factionPlayerPage.maxPages());
 
         String pageHint = ownFaction
-                ? "Use /f members [n] to get page n"
-                : "Use /f members " + factionName + " [n] to get page n";
+                ? "Use /f members [n] to see page n."
+                : "Use /f members " + factionName + " [n] to see page n.";
 
         ChatMessage message = new ChatMessage()
                 .title(title)

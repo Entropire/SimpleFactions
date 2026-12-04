@@ -50,7 +50,7 @@ class FactionCommandsTest {
 
         commands.run(console, arguments);
 
-        verify(console).sendMessage("Only players can perform this command!");
+        verify(console).sendMessage("Only players can use this command.");
         assertEquals(0, test.count("factions"));
     }
 
@@ -95,7 +95,7 @@ class FactionCommandsTest {
             commands.run(alice, "create");
 
             assertEquals(0, test.count("factions"));
-            assertTrue(alice.allText().contains("/f create <FactionName>"), alice.allText());
+            assertTrue(alice.allText().contains("/f create <faction name>"), alice.allText());
         }
 
         @Test
@@ -122,8 +122,8 @@ class FactionCommandsTest {
 
             commands.run(alice, "delete");
 
-            assertEquals(List.of("Your faction has been deleted!"), bob.messages());
-            assertFalse(alice.allText().contains("Your faction has been deleted!"), alice.allText());
+            assertEquals(List.of("Your faction has been deleted."), bob.messages());
+            assertFalse(alice.allText().contains("Your faction has been deleted."), alice.allText());
             assertTrue(carol.messages().isEmpty(), carol.allText());
         }
 

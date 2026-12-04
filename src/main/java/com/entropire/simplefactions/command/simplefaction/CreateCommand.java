@@ -34,7 +34,7 @@ public class CreateCommand extends PlayerCommandNode {
         Result<Faction> result = factionService.createFaction(args[0], color, player.getUniqueId());
 
         if (result instanceof Result.Success<Faction> success) {
-            player.sendMessage("Created faction " + success.value().name().value() + ".");
+            player.sendMessage("You have created the faction " + success.value().name().value() + ".");
         } else if (result instanceof Result.Failure<Faction> failure) {
             player.sendMessage(failure.message());
         } else if (result instanceof Result.Error<Faction> error) {
@@ -51,6 +51,6 @@ public class CreateCommand extends PlayerCommandNode {
 
     @Override
     public ChatMessage help(CommandSender sender, String[] args) {
-        return new ChatMessage().text("/f create <FactionName>");
+        return new ChatMessage().text("/f create <faction name>");
     }
 }

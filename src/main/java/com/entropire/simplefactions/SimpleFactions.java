@@ -93,7 +93,7 @@ public final class SimpleFactions extends JavaPlugin {
         logger.warning("    " + databasePath());
         logger.warning("That file was created by " + createdBy + ".");
         logger.warning("It has database version " + incompatible.foundSchemaVersion()
-                + ", this version of SimpleFactions needs database version " + DataBaseContext.SCHEMA_VERSION + ".");
+                + ", but this version of SimpleFactions needs database version " + DataBaseContext.SCHEMA_VERSION + ".");
         logger.warning("");
         logger.warning("You have 2 options:");
         logger.warning("  1. Keep your factions: " + keepDataOption);

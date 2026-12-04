@@ -19,7 +19,7 @@ public class OwnerCommand extends PlayerCommandNode {
     private final FactionService factionService;
     
     public OwnerCommand(FactionService factionService){
-        super("owner", "Return the owner of the faction.", "simplefactions.owner");
+        super("owner", "Show the owner of a faction.", "simplefactions.owner");
         this.factionService = factionService;
     }
 
@@ -30,7 +30,9 @@ public class OwnerCommand extends PlayerCommandNode {
                 : factionService.getFactionOwner(args[0]);
 
         if (result instanceof Result.Success<FactionPlayer> success) {
-            player.sendMessage(success.value().username());
+            player.sendMessage(args.length < 1
+                    ? "The owner of your faction is " + success.value().username() + "."
+                    : "The owner of " + args[0] + " is " + success.value().username() + ".");
         } else if (result instanceof Result.Failure<FactionPlayer> failure) {
             player.sendMessage(failure.message());
         } else if (result instanceof Result.Error<FactionPlayer> error) {

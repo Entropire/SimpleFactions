@@ -37,7 +37,7 @@ public class FactionService {
         return db.transaction(conn -> {
             Result<Optional<FactionMembership>> existingResult = membershipRepository.findByPlayerUuid(conn, ownerUuid);
             if (!(existingResult instanceof Result.Success<Optional<FactionMembership>> existingSuccess)) return existingResult.propagate();
-            if (existingSuccess.value().isPresent()) return new Result.Failure<>("You are already part of a faction!");
+            if (existingSuccess.value().isPresent()) return new Result.Failure<>("You are already in a faction.");
 
             Result<Faction> factionResult = factionRepository.save(conn, new Faction(factionName, color, ownerUuid));
             if (!(factionResult instanceof Result.Success<Faction> factionSuccess)) return factionResult;
@@ -52,10 +52,10 @@ public class FactionService {
 
     public Result<List<UUID>> deleteFaction(UUID ownerUuid) {
         return db.transaction(conn -> {
-            Result<FactionMembership> memberResult = Result.require(membershipRepository.findByPlayerUuid(conn, ownerUuid), "You are not in a faction!");
+            Result<FactionMembership> memberResult = Result.require(membershipRepository.findByPlayerUuid(conn, ownerUuid), "You are not in a faction.");
             if (!(memberResult instanceof Result.Success<FactionMembership> memberSuccess)) return memberResult.propagate();
             FactionMembership membership = memberSuccess.value();
-            if (membership.role() != Role.OWNER) return new Result.Failure<>("Only the owner can delete the faction!");
+            if (membership.role() != Role.OWNER) return new Result.Failure<>("Only the owner can delete the faction.");
 
             Result<List<FactionMembership>> membersResult = membershipRepository.getAllByFactionUuid(conn, membership.factionUuid());
             if (!(membersResult instanceof Result.Success<List<FactionMembership>> membersSuccess)) return membersResult.propagate();
@@ -97,7 +97,7 @@ public class FactionService {
 
     public Result<FactionPlayer> getFactionOwner(String factionName){
         return db.withConnection(conn ->
-                Result.require(factionRepository.findOwner(conn, factionName), "There is no faction named " + factionName));
+                Result.require(factionRepository.findOwner(conn, factionName), "There is no faction named " + factionName + "."));
     }
 
     public Result<FactionPlayer> getPlayerFactionOwner(UUID playerUuid) {
@@ -112,7 +112,7 @@ public class FactionService {
 
     public Result<FactionMembersPage> getFactionMembers(String factionName, Pageable<FactionPlayer> pageable) {
         return db.transaction(conn -> {
-            Result<Faction> factionResult = Result.require(factionRepository.findByName(conn, factionName), "There is no faction named " + factionName);
+            Result<Faction> factionResult = Result.require(factionRepository.findByName(conn, factionName), "There is no faction named " + factionName + ".");
             if (!(factionResult instanceof Result.Success<Faction> factionSuccess)) return factionResult.propagate();
 
             return getFactionMembers(conn, factionSuccess.value(), pageable);
@@ -129,7 +129,7 @@ public class FactionService {
     }
 
     private Result<Faction> getPlayerFaction(Connection conn, UUID playerUuid) {
-        Result<FactionMembership> membershipResult = Result.require(membershipRepository.findByPlayerUuid(conn, playerUuid), "You are not in a faction!");
+        Result<FactionMembership> membershipResult = Result.require(membershipRepository.findByPlayerUuid(conn, playerUuid), "You are not in a faction.");
         if (!(membershipResult instanceof Result.Success<FactionMembership> membershipSuccess)) return membershipResult.propagate();
         FactionMembership membership = membershipSuccess.value();
 
@@ -149,5 +149,20 @@ public class FactionService {
         List<FactionPlayer> members = membersSuccess.value();
 
         return new Result.Success<>(new FactionMembersPage(faction, new Pageable<>(members, page, maxPages, pageable.itemsPerPage())));
+    }
+
+    public Result<Boolean> setFactionName(UUID playerUuid, String rawName) {
+        Result<FactionName> factionNameResult = FactionName.parse(rawName);
+        if (!(factionNameResult instanceof Result.Success<FactionName> factionNameSuccess)) return factionNameResult.propagate();
+        FactionName factionName = factionNameSuccess.value();
+
+        return db.transaction(conn -> {
+            Result<FactionMembership> memberResult = Result.require(membershipRepository.findByPlayerUuid(conn, playerUuid), "You are not in a faction.");
+            if (!(memberResult instanceof Result.Success<FactionMembership> memberSuccess)) return memberResult.propagate();
+            FactionMembership membership = memberSuccess.value();
+            if (membership.role() != Role.OWNER) return new Result.Failure<>("Only the owner can rename the faction.");
+
+            return factionRepository.setFactionName(conn, membership.factionUuid(), factionName.value());
+        });
     }
 }

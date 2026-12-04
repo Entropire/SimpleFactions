@@ -24,6 +24,6 @@ public class ModifyColorCommand extends PlayerCommandNode {
 
     @Override
     public ChatMessage help(CommandSender sender, String[] args) {
-        return new ChatMessage().text("/f modify color <color name | hash code>");
+        return new ChatMessage().text("/f modify color <color name | hex code>");
     }
 }

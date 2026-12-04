@@ -19,7 +19,7 @@ public class ListCommand extends PlayerCommandNode {
     private final FactionService factionService;
     
     public ListCommand(FactionService factionService){
-        super("list", "Returns the list of factions.", "simplefactions.list");
+        super("list", "List all factions.", "simplefactions.list");
         this.factionService = factionService;
     }
 
@@ -48,13 +48,13 @@ public class ListCommand extends PlayerCommandNode {
         ChatMessage message = new ChatMessage()
         .title(
             factionsPage.maxPages() < 2
-                ? "List"
-                : "List (%d/%d)".formatted(
+                ? "Factions"
+                : "Factions (%d/%d)".formatted(
                     factionsPage.currentPage() + 1,
                     factionsPage.maxPages()
                 )
         )
-        .textIf(factionsPage.maxPages() > 1, "Use /f list [n] to get page n of list").setColor(0xFFD166)
+        .textIf(factionsPage.maxPages() > 1, "Use /f list [n] to see page n.").setColor(0xFFD166)
         .list(factionsPage.items().stream().map(faction -> faction.name().value()).toArray(String[]::new))
         .title(null);
 

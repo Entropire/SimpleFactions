@@ -41,10 +41,10 @@ public class FactionRepository {
             String message = e.getMessage().toLowerCase();
 
             if (message.contains("unique constraint failed: factions.owner_uuid")) {
-                return new Result.Failure<>("Faction owner already in use");
+                return new Result.Failure<>("You already own a faction.");
             }
             if (message.contains("unique constraint failed: factions.name")) {
-                return new Result.Failure<>("Faction name already in use");
+                return new Result.Failure<>("That faction name is already taken.");
             }
             return new Result.Error<>("Failed to save faction", e);
         }
@@ -173,6 +173,25 @@ public class FactionRepository {
         catch (SQLException e) {
             return new Result.Error<>("Failed to retrieve faction Members", e);
         }
+    }
+
+    public Result<Boolean> setFactionName(Connection connection, UUID factionUUID, String newName){
+        try (PreparedStatement preparedStatement = connection.prepareStatement("UPDATE factions SET name = ? WHERE uuid = ?")){
+            preparedStatement.setString(1, newName);
+            preparedStatement.setString(2, factionUUID.toString());
+
+            if (preparedStatement.executeUpdate() == 0) {
+                return new Result.Failure<>("Your faction no longer exists.");
+            }
+        }
+        catch (SQLException e) {
+            if (e.getMessage().toLowerCase().contains("unique constraint failed: factions.name")) {
+                return new Result.Failure<>("That faction name is already taken.");
+            }
+            return new Result.Error<>("Failed to set new faction name", e);
+        }
+
+        return new Result.Success<>(true);
     }
 
     public Result<Integer> getFactionMembersCount(Connection connection, String factionName){

@@ -9,7 +9,7 @@ import java.util.List;
 
 public class ModifyOwnerCommand extends PlayerCommandNode {
     public ModifyOwnerCommand() {
-        super("owner", "Modify the owner of you faction.", "simplefactions.modify.owner");
+        super("owner", "Change the owner of your faction.", "simplefactions.modify.owner");
     }
 
     @Override

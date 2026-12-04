@@ -43,7 +43,7 @@ public final class MembershipSuite implements Suite {
 
         run(bob, "owner");
 
-        Check.equal(List.of(zoe.name()), bob.messages(), "/f owner");
+        Check.equal(List.of("The owner of your faction is " + zoe.name() + "."), bob.messages(), "/f owner");
     }
 
     private void membersPages() throws Exception {
@@ -64,9 +64,9 @@ public final class MembershipSuite implements Suite {
         Check.contains(firstPage, "Members of " + faction + " (1/2)");
         Check.equal(10, ListedNames.of(firstPage).size(), "members on the first page");
         Check.contains(ownSecondPage, "Members of " + faction + " (2/2)");
-        Check.contains(ownSecondPage, "Use /f members [n] to get page n");
+        Check.contains(ownSecondPage, "Use /f members [n] to see page n.");
         Check.contains(otherSecondPage, "Members of " + faction + " (2/2)");
-        Check.contains(otherSecondPage, "Use /f members " + faction + " [n] to get page n");
+        Check.contains(otherSecondPage, "Use /f members " + faction + " [n] to see page n.");
         List<String> lastMember = ListedNames.of(ownSecondPage);
         Check.equal(1, lastMember.size(), "members on the second page");
         Check.that(!ListedNames.of(firstPage).contains(lastMember.get(0)), lastMember.get(0) + " is on both pages");
@@ -85,7 +85,7 @@ public final class MembershipSuite implements Suite {
         Check.contains(alice.allText(), "You have kicked " + bob.name() + " from your faction.");
         Check.equal(null, factionOf(bob), "faction of the kicked member");
         run(bob, "members");
-        Check.contains(bob.allText(), "You are not in a faction!");
+        Check.contains(bob.allText(), "You are not in a faction.");
     }
 
     private void kickCompletion() throws Exception {

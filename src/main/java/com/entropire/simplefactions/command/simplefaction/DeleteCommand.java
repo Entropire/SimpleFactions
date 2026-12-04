@@ -31,7 +31,7 @@ public class DeleteCommand extends PlayerCommandNode {
             for (UUID uuid : success.value()) {
                 if (uuid.equals(player.getUniqueId())) continue;
                 Player member = Bukkit.getPlayer(uuid);
-                if (member != null) member.sendMessage("Your faction has been deleted!");
+                if (member != null) member.sendMessage("Your faction has been deleted.");
             }
         } else if (result instanceof Result.Failure<List<UUID>> failure) {
             player.sendMessage(failure.message());

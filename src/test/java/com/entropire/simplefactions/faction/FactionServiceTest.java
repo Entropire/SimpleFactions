@@ -72,7 +72,7 @@ class FactionServiceTest {
             given.faction("red", given.player("Alice"));
             UUID bob = given.player("Bob");
 
-            assertFailure(factions.createFaction("red", "#ffffff", bob), "Faction name already in use");
+            assertFailure(factions.createFaction("red", "#ffffff", bob), "That faction name is already taken.");
             assertEquals(1, test.count("factions"));
             assertEquals(1, test.count("faction_memberships"));
         }
@@ -82,7 +82,7 @@ class FactionServiceTest {
             Faction red = given.faction("red", given.player("Alice"));
             UUID bob = given.memberOf(red, "Bob");
 
-            assertFailure(factions.createFaction("blue", "#ffffff", bob), "You are already part of a faction!");
+            assertFailure(factions.createFaction("blue", "#ffffff", bob), "You are already in a faction.");
             assertEquals(1, test.count("factions"));
         }
     }
@@ -95,14 +95,14 @@ class FactionServiceTest {
             Faction red = given.faction("red", given.player("Alice"));
             UUID bob = given.memberOf(red, "Bob");
 
-            assertFailure(factions.deleteFaction(bob), "Only the owner can delete the faction!");
+            assertFailure(factions.deleteFaction(bob), "Only the owner can delete the faction.");
             assertEquals(1, test.count("factions"));
             assertEquals(2, test.count("faction_memberships"));
         }
 
         @Test
         void rejectsAPlayerWithoutFaction() {
-            assertFailure(factions.deleteFaction(given.player("Alice")), "You are not in a faction!");
+            assertFailure(factions.deleteFaction(given.player("Alice")), "You are not in a faction.");
         }
 
         @Test
@@ -173,12 +173,12 @@ class FactionServiceTest {
 
         @Test
         void rejectsAnUnknownFactionName() {
-            assertFailure(factions.getFactionOwner("nope"), "There is no faction named nope");
+            assertFailure(factions.getFactionOwner("nope"), "There is no faction named nope.");
         }
 
         @Test
         void rejectsAPlayerWithoutFaction() {
-            assertFailure(factions.getPlayerFactionOwner(given.player("Alice")), "You are not in a faction!");
+            assertFailure(factions.getPlayerFactionOwner(given.player("Alice")), "You are not in a faction.");
         }
     }
 
@@ -208,13 +208,13 @@ class FactionServiceTest {
 
         @Test
         void rejectsAnUnknownFactionName() {
-            assertFailure(factions.getFactionMembers("nope", new Pageable<>(0, 10)), "There is no faction named nope");
+            assertFailure(factions.getFactionMembers("nope", new Pageable<>(0, 10)), "There is no faction named nope.");
         }
 
         @Test
         void rejectsAPlayerWithoutFaction() {
             assertFailure(factions.getPlayerFactionMembers(given.player("Alice"), new Pageable<>(0, 10)),
-                    "You are not in a faction!");
+                    "You are not in a faction.");
         }
 
         private Set<String> usernames(FactionMembersPage page) {

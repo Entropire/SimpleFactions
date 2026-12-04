@@ -37,7 +37,7 @@ public final class FactionLifecycleSuite implements Suite {
         String faction = uniqueFactionName("red");
 
         run(alice, "create " + faction);
-        Check.contains(alice.allText(), "Created faction " + faction + ".");
+        Check.contains(alice.allText(), "You have created the faction " + faction + ".");
         Check.equal(faction, factionOf(alice), "faction of the creator");
 
         alice.clearMessages();
@@ -46,7 +46,7 @@ public final class FactionLifecycleSuite implements Suite {
 
         alice.clearMessages();
         run(alice, "owner " + faction);
-        Check.equal(List.of(alice.name()), alice.messages(), "/f owner " + faction);
+        Check.equal(List.of("The owner of " + faction + " is " + alice.name() + "."), alice.messages(), "/f owner " + faction);
 
         alice.clearMessages();
         run(alice, "members");
@@ -77,7 +77,7 @@ public final class FactionLifecycleSuite implements Suite {
         Check.equal(null, factionOf(bob), "faction of the member after delete");
         alice.clearMessages();
         run(alice, "owner " + faction);
-        Check.contains(alice.allText(), "There is no faction named " + faction);
+        Check.contains(alice.allText(), "There is no faction named " + faction + ".");
     }
 
     private void listPages() throws Exception {
@@ -90,9 +90,9 @@ public final class FactionLifecycleSuite implements Suite {
         run(alice, "list 2");
         String secondPage = alice.allText();
 
-        Check.contains(firstPage, "List (1/");
-        Check.contains(firstPage, "Use /f list [n] to get page n of list");
-        Check.contains(secondPage, "List (2/");
+        Check.contains(firstPage, "Factions (1/");
+        Check.contains(firstPage, "Use /f list [n] to see page n.");
+        Check.contains(secondPage, "Factions (2/");
         Check.equal(10, ListedNames.of(firstPage).size(), "factions on the first page");
         Check.that(!ListedNames.of(secondPage).isEmpty(), "the second page is empty:\n" + secondPage);
         Check.that(ListedNames.of(secondPage).stream().noneMatch(ListedNames.of(firstPage)::contains),

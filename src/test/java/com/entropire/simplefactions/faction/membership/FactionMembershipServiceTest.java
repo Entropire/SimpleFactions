@@ -55,7 +55,7 @@ class FactionMembershipServiceTest {
 
         @Test
         void rejectsAPlayerWithoutFaction() {
-            assertFailure(memberships.leaveFaction(given.player("Alice")), "You are not part of a faction!");
+            assertFailure(memberships.leaveFaction(given.player("Alice")), "You are not in a faction.");
         }
     }
 
@@ -69,7 +69,7 @@ class FactionMembershipServiceTest {
             UUID carol = given.memberOf(red, "Carol");
 
             assertFailure(memberships.kickFactionMember(bob, "Carol"),
-                    "You must be the owner to kick somebody from the faction!");
+                    "Only the owner can kick members from the faction.");
             assertTrue(membershipOf(carol).isPresent());
         }
 
@@ -90,7 +90,7 @@ class FactionMembershipServiceTest {
             Faction blue = given.faction("blue", given.player("Carol"));
             UUID dave = given.memberOf(blue, "Dave");
 
-            assertFailure(memberships.kickFactionMember(alice, "Dave"), "Dave is not part of your faction!");
+            assertFailure(memberships.kickFactionMember(alice, "Dave"), "Dave is not in your faction.");
             assertTrue(membershipOf(dave).isPresent());
         }
 
@@ -100,13 +100,13 @@ class FactionMembershipServiceTest {
             given.faction("red", alice);
             given.player("Bob");
 
-            assertFailure(memberships.kickFactionMember(alice, "Bob"), "Bob is not part of your faction!");
-            assertFailure(memberships.kickFactionMember(alice, "Nobody"), "Nobody is not part of your faction!");
+            assertFailure(memberships.kickFactionMember(alice, "Bob"), "Bob is not in your faction.");
+            assertFailure(memberships.kickFactionMember(alice, "Nobody"), "Nobody is not in your faction.");
         }
 
         @Test
         void rejectsAKickerWithoutFaction() {
-            assertFailure(memberships.kickFactionMember(given.player("Alice"), "Bob"), "You are not in a faction!");
+            assertFailure(memberships.kickFactionMember(given.player("Alice"), "Bob"), "You are not in a faction.");
         }
     }
 
@@ -137,7 +137,7 @@ class FactionMembershipServiceTest {
         @Test
         void rejectsAPlayerWithoutFaction() {
             assertFailure(memberships.getFactionMemberNames(new Pageable<>(0, 10), given.player("Alice"), ""),
-                    "You are not in a faction!");
+                    "You are not in a faction.");
         }
 
         private List<String> names(UUID player, String prefix) {

@@ -18,22 +18,22 @@ public class FactionMembershipService {
 
     public Result<FactionMembership> leaveFaction(UUID playerUuid) {
         return db.transaction(conn -> {
-            Result<FactionMembership> memberResult = Result.require(membershipRepository.findByPlayerUuid(conn, playerUuid), "You are not part of a faction!");
+            Result<FactionMembership> memberResult = Result.require(membershipRepository.findByPlayerUuid(conn, playerUuid), "You are not in a faction.");
             if (!(memberResult instanceof Result.Success<FactionMembership> memberSuccess)) return memberResult;
             if (memberSuccess.value().role() == Role.OWNER) return new Result.Failure<>("The owner can't leave the faction. Transfer ownership or delete the faction instead.");
 
-            return Result.require(membershipRepository.deleteByPlayerUuid(conn, playerUuid), "You are not part of a faction!");
+            return Result.require(membershipRepository.deleteByPlayerUuid(conn, playerUuid), "You are not in a faction.");
         });
     }
 
     public Result<FactionMembership> kickFactionMember(UUID playerUuid, String userName) {
         return db.transaction(conn -> {
-            Result<FactionMembership> membershipResult = Result.require(membershipRepository.findByPlayerUuid(conn, playerUuid), "You are not in a faction!");
+            Result<FactionMembership> membershipResult = Result.require(membershipRepository.findByPlayerUuid(conn, playerUuid), "You are not in a faction.");
             if (!(membershipResult instanceof Result.Success<FactionMembership> membershipSuccess)) return membershipResult;
             FactionMembership membership = membershipSuccess.value();
-            if (membership.role() != Role.OWNER) return new Result.Failure<>("You must be the owner to kick somebody from the faction!");
+            if (membership.role() != Role.OWNER) return new Result.Failure<>("Only the owner can kick members from the faction.");
 
-            String notInFaction = userName + " is not part of your faction!";
+            String notInFaction = userName + " is not in your faction.";
             Result<FactionMembership> kickMembershipResult = Result.require(membershipRepository.findByPlayerName(conn, userName), notInFaction);
             if (!(kickMembershipResult instanceof Result.Success<FactionMembership> kickMembershipSuccess)) return kickMembershipResult;
             FactionMembership kickMembership = kickMembershipSuccess.value();
@@ -46,7 +46,7 @@ public class FactionMembershipService {
 
     public Result<Pageable<String>> getFactionMemberNames(Pageable<String> pageable, UUID playerUuid, String contains) {
         return db.withConnection(conn -> {
-            Result<FactionMembership> membershipResult = Result.require(membershipRepository.findByPlayerUuid(conn, playerUuid), "You are not in a faction!");
+            Result<FactionMembership> membershipResult = Result.require(membershipRepository.findByPlayerUuid(conn, playerUuid), "You are not in a faction.");
             if (!(membershipResult instanceof Result.Success<FactionMembership> membershipSuccess)) return membershipResult.propagate();
 
             Result<List<String>> namesResult = membershipRepository.getFactionMemberNames(conn, pageable, membershipSuccess.value().factionUuid(), contains);

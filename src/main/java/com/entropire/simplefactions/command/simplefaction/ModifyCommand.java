@@ -6,17 +6,18 @@ import com.entropire.simplefactions.command.framework.PlayerCommandNode;
 import com.entropire.simplefactions.command.simplefaction.modify.ModifyColorCommand;
 import com.entropire.simplefactions.command.simplefaction.modify.ModifyNameCommand;
 import com.entropire.simplefactions.command.simplefaction.modify.ModifyOwnerCommand;
+import com.entropire.simplefactions.faction.FactionService;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.List;
 
 public class ModifyCommand extends PlayerCommandNode {
-    public ModifyCommand() {
+    public ModifyCommand(FactionService factionService) {
         super("modify", "Modify your faction.", "simplefactions.modify");
         register(new ModifyOwnerCommand());
         register(new ModifyColorCommand());
-        register(new ModifyNameCommand());
+        register(new ModifyNameCommand(factionService));
     }
 
     @Override

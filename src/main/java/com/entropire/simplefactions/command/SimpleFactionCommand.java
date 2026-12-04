@@ -25,7 +25,7 @@ public class SimpleFactionCommand extends PlayerCommandNode {
         register(new MembersCommand(factionService));
         register(new LeaveCommand(membershipService));
         register(new KickCommand(membershipService));
-        register(new ModifyCommand());
+        register(new ModifyCommand(factionService));
     }
 
     @Override
@@ -48,7 +48,7 @@ public class SimpleFactionCommand extends PlayerCommandNode {
         int to = Math.min(from + HELP_PAGE_SIZE, children.size());
 
         return new ChatMessage()
-                .textIf(maxPage > 1, "Use /f help [n] to get page n of help")
+                .textIf(maxPage > 1, "Use /f help [n] to see page n.")
                 .textIf(maxPage > 1, "(Page " + (page + 1) + "/" + maxPage + ")")
                 .list(children.subList(from, to)
                         .stream()

@@ -82,7 +82,7 @@ class DatabaseResetCommandTest {
         reset.onCommand(console, command, "f", new String[] {"database", "reset", "confirm"});
 
         assertEquals(0, restarts.get(), "the plugin should not be started");
-        verify(console).sendMessage("Could not reset the database, see the server log for details.");
+        verify(console).sendMessage("Could not reset the database. See the server log for details.");
         assertTrue(log.hasSevere());
     }
 

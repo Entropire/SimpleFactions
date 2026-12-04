@@ -1,20 +1,42 @@
 package com.entropire.simplefactions.command.simplefaction.modify;
 
+import com.entropire.simplefactions.SimpleFactions;
 import com.entropire.simplefactions.chat.ChatMessage;
 import com.entropire.simplefactions.command.framework.PlayerCommandNode;
+import com.entropire.simplefactions.faction.FactionService;
+import com.entropire.simplefactions.objects.Result;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.List;
+import java.util.logging.Level;
 
 public class ModifyNameCommand extends PlayerCommandNode {
-    public ModifyNameCommand() {
+
+    private final FactionService factionService;
+
+    public ModifyNameCommand(FactionService factionService) {
         super("name", "Modify the name of your faction.", "simplefactions.modify.name");
+        this.factionService = factionService;
     }
 
     @Override
     public boolean execute(Player player, String[] args) {
-        return false;
+        if  (args.length != 1) {
+            help(player, args).sendTo(player);
+            return true;
+        }
+
+        Result<Boolean> result = factionService.setFactionName(player.getUniqueId(), args[0]);
+        if (result instanceof Result.Success<Boolean>) {
+            player.sendMessage("Your faction has been renamed to " + args[0] + ".");
+        } else if (result instanceof Result.Failure<Boolean> failure) {
+            player.sendMessage(failure.message());
+        } else if (result instanceof Result.Error<Boolean> error) {
+            SimpleFactions.getPluginLogger().log(Level.SEVERE, error.message(), error.exception());
+            player.sendMessage("Something went wrong while renaming your faction.");
+        }
+        return true;
     }
 
     @Override
