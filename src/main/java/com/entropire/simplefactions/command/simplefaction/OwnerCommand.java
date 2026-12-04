@@ -5,14 +5,13 @@ import java.util.logging.Level;
 
 import com.entropire.simplefactions.SimpleFactions;
 import com.entropire.simplefactions.chat.ChatMessage;
-import com.entropire.simplefactions.command.PlayerCommandNode;
+import com.entropire.simplefactions.command.framework.PlayerCommandNode;
 import com.entropire.simplefactions.objects.Pageable;
 import com.entropire.simplefactions.objects.Result;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import com.entropire.simplefactions.faction.FactionService;
-import com.entropire.simplefactions.command.CommandNode;
 import com.entropire.simplefactions.player.FactionPlayer;
 
 public class OwnerCommand extends PlayerCommandNode {

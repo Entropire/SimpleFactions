@@ -3,7 +3,7 @@ package com.entropire.simplefactions.command.simplefaction;
 import java.util.List;
 import java.util.logging.Level;
 
-import com.entropire.simplefactions.command.PlayerCommandNode;
+import com.entropire.simplefactions.command.framework.PlayerCommandNode;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 

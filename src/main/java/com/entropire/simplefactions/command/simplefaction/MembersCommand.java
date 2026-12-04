@@ -1,6 +1,6 @@
 package com.entropire.simplefactions.command.simplefaction;
 
-import com.entropire.simplefactions.command.PlayerCommandNode;
+import com.entropire.simplefactions.command.framework.PlayerCommandNode;
 import com.entropire.simplefactions.faction.FactionService;
 import com.entropire.simplefactions.SimpleFactions;
 import com.entropire.simplefactions.chat.ChatMessage;

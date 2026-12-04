@@ -1,4 +1,4 @@
-package com.entropire.simplefactions.command;
+package com.entropire.simplefactions.command.framework;
 
 import java.util.Arrays;
 import java.util.HashMap;

@@ -1,4 +1,4 @@
-package com.entropire.simplefactions.command;
+package com.entropire.simplefactions.command.framework;
 
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;

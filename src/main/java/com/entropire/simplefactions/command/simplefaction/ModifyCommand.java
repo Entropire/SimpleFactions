@@ -1,8 +1,8 @@
 package com.entropire.simplefactions.command.simplefaction;
 
 import com.entropire.simplefactions.chat.ChatMessage;
-import com.entropire.simplefactions.command.CommandNode;
-import com.entropire.simplefactions.command.PlayerCommandNode;
+import com.entropire.simplefactions.command.framework.CommandNode;
+import com.entropire.simplefactions.command.framework.PlayerCommandNode;
 import com.entropire.simplefactions.command.simplefaction.modify.ModifyColorCommand;
 import com.entropire.simplefactions.command.simplefaction.modify.ModifyNameCommand;
 import com.entropire.simplefactions.command.simplefaction.modify.ModifyOwnerCommand;

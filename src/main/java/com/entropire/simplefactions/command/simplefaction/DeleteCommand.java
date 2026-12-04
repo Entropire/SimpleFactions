@@ -6,7 +6,7 @@ import java.util.logging.Level;
 
 import com.entropire.simplefactions.SimpleFactions;
 import com.entropire.simplefactions.chat.ChatMessage;
-import com.entropire.simplefactions.command.PlayerCommandNode;
+import com.entropire.simplefactions.command.framework.PlayerCommandNode;
 import com.entropire.simplefactions.objects.Result;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;

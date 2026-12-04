@@ -1,7 +1,7 @@
 package com.entropire.simplefactions.command.simplefaction.modify;
 
 import com.entropire.simplefactions.chat.ChatMessage;
-import com.entropire.simplefactions.command.PlayerCommandNode;
+import com.entropire.simplefactions.command.framework.PlayerCommandNode;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
