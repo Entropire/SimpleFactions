@@ -36,7 +36,7 @@ public final class TestDatabase {
         this.db = db;
         this.file = file;
         this.factionService = new FactionService(db, factionRepository, membershipRepository);
-        this.membershipService = new FactionMembershipService(db, membershipRepository);
+        this.membershipService = new FactionMembershipService(db, membershipRepository, playerRepository);
         this.playerService = new FactionPlayerService(db, playerRepository);
         this.given = new Given(this);
     }

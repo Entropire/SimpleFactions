@@ -1,36 +1,30 @@
-package com.entropire.simplefactions.command.sub;
+package com.entropire.simplefactions.command.simplefaction;
 
 import java.util.List;
 import java.util.logging.Level;
 
+import com.entropire.simplefactions.command.framework.PlayerCommandNode;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import com.entropire.simplefactions.faction.FactionService;
 import com.entropire.simplefactions.chat.ChatMessage;
-import com.entropire.simplefactions.command.CommandNode;
 import com.entropire.simplefactions.faction.Faction;
 import com.entropire.simplefactions.objects.Pageable;
 import com.entropire.simplefactions.objects.Result;
 import com.entropire.simplefactions.SimpleFactions;
 
-public class ListCommand extends CommandNode {
+public class ListCommand extends PlayerCommandNode {
 
     private final FactionService factionService;
     
     public ListCommand(FactionService factionService){
-        super("list", "Returns the list of factions.");
+        super("list", "List all factions.", "simplefactions.list");
         this.factionService = factionService;
     }
 
     @Override
-    public boolean execute(CommandSender sender, String[] args){
-        if (!(sender instanceof Player player))
-        {
-            sender.sendMessage("Only players can preform this command!");
-            return false;
-        }
-
+    public boolean execute(Player player, String[] args){
         int pageRequest;
         try{
             pageRequest = Integer.parseInt(args[0]);
@@ -54,27 +48,27 @@ public class ListCommand extends CommandNode {
         ChatMessage message = new ChatMessage()
         .title(
             factionsPage.maxPages() < 2
-                ? "List"
-                : "List (%d/%d)".formatted(
+                ? "Factions"
+                : "Factions (%d/%d)".formatted(
                     factionsPage.currentPage() + 1,
                     factionsPage.maxPages()
                 )
         )
-        .textIf(factionsPage.maxPages() > 1, "Use /f list [n] to get page n of list").setColor(0xFFD166)
+        .textIf(factionsPage.maxPages() > 1, "Use /f list [n] to see page n.").setColor(0xFFD166)
         .list(factionsPage.items().stream().map(faction -> faction.name().value()).toArray(String[]::new))
         .title(null);
 
-        message.sendTo(sender);
+        message.sendTo(player);
         return true;
     }
 
     @Override
-    public List<String> tabComplete(CommandSender sender, String[] args){
+    public List<String> tabComplete(Player player, String[] args){
         return List.of();
     }
 
     @Override
-    public ChatMessage help(String[] args) {
+    public ChatMessage help(CommandSender sender, String[] args) {
         return new ChatMessage().text("/f list [page]");
     }
 }

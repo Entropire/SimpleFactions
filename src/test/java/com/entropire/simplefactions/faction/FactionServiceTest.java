@@ -72,7 +72,7 @@ class FactionServiceTest {
             given.faction("red", given.player("Alice"));
             UUID bob = given.player("Bob");
 
-            assertFailure(factions.createFaction("red", "#ffffff", bob), "Faction name already in use");
+            assertFailure(factions.createFaction("red", "#ffffff", bob), "That faction name is already taken.");
             assertEquals(1, test.count("factions"));
             assertEquals(1, test.count("faction_memberships"));
         }
@@ -82,7 +82,7 @@ class FactionServiceTest {
             Faction red = given.faction("red", given.player("Alice"));
             UUID bob = given.memberOf(red, "Bob");
 
-            assertFailure(factions.createFaction("blue", "#ffffff", bob), "You are already part of a faction!");
+            assertFailure(factions.createFaction("blue", "#ffffff", bob), "You are already in a faction.");
             assertEquals(1, test.count("factions"));
         }
     }
@@ -95,14 +95,14 @@ class FactionServiceTest {
             Faction red = given.faction("red", given.player("Alice"));
             UUID bob = given.memberOf(red, "Bob");
 
-            assertFailure(factions.deleteFaction(bob), "Only the owner can delete the faction!");
+            assertFailure(factions.deleteFaction(bob), "Only the owner can delete the faction.");
             assertEquals(1, test.count("factions"));
             assertEquals(2, test.count("faction_memberships"));
         }
 
         @Test
         void rejectsAPlayerWithoutFaction() {
-            assertFailure(factions.deleteFaction(given.player("Alice")), "You are not in a faction!");
+            assertFailure(factions.deleteFaction(given.player("Alice")), "You are not in a faction.");
         }
 
         @Test
@@ -133,6 +133,81 @@ class FactionServiceTest {
 
             assertEquals(0, test.count("faction_invites"));
             assertEquals(0, test.count("join_requests"));
+        }
+    }
+
+    @Nested
+    class Rename {
+
+        @ParameterizedTest
+        @ValueSource(strings = {"ab", "abcdefghijklmnopq", "Blue", "blue team"})
+        void rejectsInvalidNames(String name) {
+            UUID alice = given.player("Alice");
+            Faction red = given.faction("red", alice);
+
+            assertFailure(factions.setFactionName(alice, name),
+                    "A faction name must be 3-16 characters: lowercase letters, numbers or _.");
+            assertEquals("red", nameOf(red));
+        }
+
+        @Test
+        void rejectsANameTakenByAnotherFaction() {
+            UUID alice = given.player("Alice");
+            Faction red = given.faction("red", alice);
+            given.faction("blue", given.player("Bob"));
+
+            assertFailure(factions.setFactionName(alice, "blue"), "That faction name is already taken.");
+            assertEquals("red", nameOf(red));
+        }
+
+        @Test
+        void onlyTheOwnerCanRename() {
+            Faction red = given.faction("red", given.player("Alice"));
+            UUID bob = given.memberOf(red, "Bob");
+
+            assertFailure(factions.setFactionName(bob, "blue"), "Only the owner can rename the faction.");
+            assertEquals("red", nameOf(red));
+        }
+
+        @Test
+        void rejectsAPlayerWithoutFaction() {
+            assertFailure(factions.setFactionName(given.player("Alice"), "blue"), "You are not in a faction.");
+        }
+
+        private String nameOf(Faction faction) {
+            return test.query("SELECT name FROM factions WHERE uuid = ?", faction.uuid().toString());
+        }
+    }
+
+    @Nested
+    class ChangeColor {
+
+        @ParameterizedTest
+        @ValueSource(strings = {"blue", "#fff", "ff0000", "#gggggg"})
+        void rejectsInvalidColors(String color) {
+            UUID alice = given.player("Alice");
+            Faction red = given.faction("red", alice);
+
+            assertFailure(factions.setFactionColor(alice, color), "A faction color must be a hex color like #ff0000.");
+            assertEquals("#ffffff", colorOf(red));
+        }
+
+        @Test
+        void onlyTheOwnerCanChangeTheColor() {
+            Faction red = given.faction("red", given.player("Alice"));
+            UUID bob = given.memberOf(red, "Bob");
+
+            assertFailure(factions.setFactionColor(bob, "#ff0000"), "Only the owner can change the faction color.");
+            assertEquals("#ffffff", colorOf(red));
+        }
+
+        @Test
+        void rejectsAPlayerWithoutFaction() {
+            assertFailure(factions.setFactionColor(given.player("Alice"), "#ff0000"), "You are not in a faction.");
+        }
+
+        private String colorOf(Faction faction) {
+            return test.query("SELECT color FROM factions WHERE uuid = ?", faction.uuid().toString());
         }
     }
 
@@ -173,12 +248,12 @@ class FactionServiceTest {
 
         @Test
         void rejectsAnUnknownFactionName() {
-            assertFailure(factions.getFactionOwner("nope"), "There is no faction named nope");
+            assertFailure(factions.getFactionOwner("nope"), "There is no faction named nope.");
         }
 
         @Test
         void rejectsAPlayerWithoutFaction() {
-            assertFailure(factions.getPlayerFactionOwner(given.player("Alice")), "You are not in a faction!");
+            assertFailure(factions.getPlayerFactionOwner(given.player("Alice")), "You are not in a faction.");
         }
     }
 
@@ -208,13 +283,13 @@ class FactionServiceTest {
 
         @Test
         void rejectsAnUnknownFactionName() {
-            assertFailure(factions.getFactionMembers("nope", new Pageable<>(0, 10)), "There is no faction named nope");
+            assertFailure(factions.getFactionMembers("nope", new Pageable<>(0, 10)), "There is no faction named nope.");
         }
 
         @Test
         void rejectsAPlayerWithoutFaction() {
             assertFailure(factions.getPlayerFactionMembers(given.player("Alice"), new Pageable<>(0, 10)),
-                    "You are not in a faction!");
+                    "You are not in a faction.");
         }
 
         private Set<String> usernames(FactionMembersPage page) {

@@ -31,7 +31,9 @@ public final class MembershipSuite implements Suite {
                 test("a member leaves and can create their own faction", this::leaveFaction),
                 test("members are listed with the owner first", this::membersList),
                 test("a member sees their faction's owner with /f owner", this::ownFactionOwner),
-                test("/f members is split into pages of 10, for your own faction and for another", this::membersPages));
+                test("/f members is split into pages of 10, for your own faction and for another", this::membersPages),
+                test("the owner transfers ownership to a member and can then leave", this::transferOwnership),
+                test("modify owner tab completion suggests members", this::transferCompletion));
     }
 
     private void ownFactionOwner() throws Exception {
@@ -43,7 +45,36 @@ public final class MembershipSuite implements Suite {
 
         run(bob, "owner");
 
-        Check.equal(List.of(zoe.name()), bob.messages(), "/f owner");
+        Check.equal(List.of("The owner of your faction is " + zoe.name() + "."), bob.messages(), "/f owner");
+    }
+
+    private void transferOwnership() throws Exception {
+        FakePlayer alice = joinedPlayer("Alice");
+        FakePlayer bob = joinedPlayer("Bob");
+        String faction = uniqueFactionName("red");
+        run(alice, "create " + faction);
+        addMember(faction, bob);
+        alice.clearMessages();
+
+        run(alice, "modify owner " + bob.name());
+
+        Check.equal(List.of("You have transferred the faction ownership to " + bob.name() + "."), alice.messages(), "/f modify owner");
+        run(bob, "owner");
+        Check.equal(List.of("The owner of your faction is " + bob.name() + "."), bob.messages(), "/f owner after the transfer");
+        alice.clearMessages();
+        run(alice, "leave");
+        Check.contains(alice.allText(), "You have left your faction.");
+        Check.equal(faction, factionOf(bob), "faction of the new owner after the old owner left");
+    }
+
+    private void transferCompletion() throws Exception {
+        FakePlayer alice = joinedPlayer("Alice");
+        FakePlayer bob = joinedPlayer("Bob");
+        String faction = uniqueFactionName("red");
+        run(alice, "create " + faction);
+        addMember(faction, bob);
+
+        Check.containsItem(tabComplete(alice, "modify owner " + bob.name().substring(0, 2)), bob.name(), "completions for /f modify owner");
     }
 
     private void membersPages() throws Exception {
@@ -64,9 +95,9 @@ public final class MembershipSuite implements Suite {
         Check.contains(firstPage, "Members of " + faction + " (1/2)");
         Check.equal(10, ListedNames.of(firstPage).size(), "members on the first page");
         Check.contains(ownSecondPage, "Members of " + faction + " (2/2)");
-        Check.contains(ownSecondPage, "Use /f members [n] to get page n");
+        Check.contains(ownSecondPage, "Use /f members [n] to see page n.");
         Check.contains(otherSecondPage, "Members of " + faction + " (2/2)");
-        Check.contains(otherSecondPage, "Use /f members " + faction + " [n] to get page n");
+        Check.contains(otherSecondPage, "Use /f members " + faction + " [n] to see page n.");
         List<String> lastMember = ListedNames.of(ownSecondPage);
         Check.equal(1, lastMember.size(), "members on the second page");
         Check.that(!ListedNames.of(firstPage).contains(lastMember.get(0)), lastMember.get(0) + " is on both pages");
@@ -85,7 +116,7 @@ public final class MembershipSuite implements Suite {
         Check.contains(alice.allText(), "You have kicked " + bob.name() + " from your faction.");
         Check.equal(null, factionOf(bob), "faction of the kicked member");
         run(bob, "members");
-        Check.contains(bob.allText(), "You are not in a faction!");
+        Check.contains(bob.allText(), "You are not in a faction.");
     }
 
     private void kickCompletion() throws Exception {

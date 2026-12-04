@@ -113,6 +113,22 @@ public class FactionMembershipRepository {
         }
     }
 
+    public Result<Boolean> setFactionOwner(Connection connection, UUID oldOwnerUuid, UUID newOwnerUuid) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement("UPDATE faction_memberships SET role = CASE WHEN player_uuid = ? THEN ? ELSE ? END WHERE player_uuid IN (?, ?)")) {
+            preparedStatement.setString(1, newOwnerUuid.toString());
+            preparedStatement.setString(2, Role.OWNER.toString());
+            preparedStatement.setString(3, Role.MEMBER.toString());
+            preparedStatement.setString(4, newOwnerUuid.toString());
+            preparedStatement.setString(5, oldOwnerUuid.toString());
+            preparedStatement.executeUpdate();
+        }
+        catch (SQLException e) {
+            return new Result.Error<>("Failed to transfer faction ownership", e);
+        }
+
+        return new Result.Success<>(true);
+    }
+
     private static FactionMembership map(ResultSet rs) throws SQLException {
         return new FactionMembership(
                 UUID.fromString(rs.getString("player_uuid")),

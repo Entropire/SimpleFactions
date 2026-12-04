@@ -24,27 +24,22 @@ public class FactionRepository {
             uuid,
             faction.name(),
             faction.color(),
-            faction.ownerUUID(),
             null,
             true,
             null
             );
 
-        try (PreparedStatement preparedStatement = connection.prepareStatement("INSERT INTO factions (uuid, name, color, owner_uuid) VALUES (?, ?, ?, ?)")) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement("INSERT INTO factions (uuid, name, color) VALUES (?, ?, ?)")) {
             preparedStatement.setString(1, created.uuid().toString());
             preparedStatement.setString(2, faction.name().value());
-            preparedStatement.setString(3, faction.color());
-            preparedStatement.setString(4, faction.ownerUUID().toString());
+            preparedStatement.setString(3, faction.color().value());
             preparedStatement.executeUpdate();
         }
         catch (SQLException e) {
             String message = e.getMessage().toLowerCase();
 
-            if (message.contains("unique constraint failed: factions.owner_uuid")) {
-                return new Result.Failure<>("Faction owner already in use");
-            }
             if (message.contains("unique constraint failed: factions.name")) {
-                return new Result.Failure<>("Faction name already in use");
+                return new Result.Failure<>("That faction name is already taken.");
             }
             return new Result.Error<>("Failed to save faction", e);
         }
@@ -95,7 +90,7 @@ public class FactionRepository {
     }
 
     public Result<Optional<FactionPlayer>> findOwner(Connection connection, String factionName){
-        try (PreparedStatement preparedStatement = connection.prepareStatement("SELECT p.* FROM factions f JOIN players p ON p.uuid = f.owner_uuid WHERE f.name = ?")) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement("SELECT p.* FROM factions f JOIN faction_memberships m ON m.faction_uuid = f.uuid AND m.role = 'OWNER' JOIN players p ON p.uuid = m.player_uuid WHERE f.name = ?")) {
             preparedStatement.setString(1, factionName);
 
             try (ResultSet rs = preparedStatement.executeQuery()) {
@@ -175,6 +170,42 @@ public class FactionRepository {
         }
     }
 
+    public Result<Boolean> setFactionName(Connection connection, UUID factionUUID, String newName){
+        try (PreparedStatement preparedStatement = connection.prepareStatement("UPDATE factions SET name = ? WHERE uuid = ?")){
+            preparedStatement.setString(1, newName);
+            preparedStatement.setString(2, factionUUID.toString());
+
+            if (preparedStatement.executeUpdate() == 0) {
+                return new Result.Failure<>("Your faction no longer exists.");
+            }
+        }
+        catch (SQLException e) {
+            if (e.getMessage().toLowerCase().contains("unique constraint failed: factions.name")) {
+                return new Result.Failure<>("That faction name is already taken.");
+            }
+            return new Result.Error<>("Failed to set new faction name", e);
+        }
+
+        return new Result.Success<>(true);
+    }
+
+    public Result<Boolean> setFactionColor(Connection connection, UUID factionUUID, String newColor){
+        try (PreparedStatement preparedStatement = connection.prepareStatement("UPDATE factions SET color = ? WHERE uuid = ?")){
+            preparedStatement.setString(1, newColor);
+            preparedStatement.setString(2, factionUUID.toString());
+
+            if (preparedStatement.executeUpdate() == 0) {
+                return new Result.Failure<>("Your faction no longer exists.");
+            }
+        }
+        catch (SQLException e) {
+            return new Result.Error<>("Failed to set new faction color", e);
+        }
+
+        return new Result.Success<>(true);
+    }
+
+
     public Result<Integer> getFactionMembersCount(Connection connection, String factionName){
         try (PreparedStatement preparedStatement = connection.prepareStatement("SELECT COUNT(*) FROM faction_memberships m JOIN factions f ON f.uuid = m.faction_uuid WHERE f.name = ?")) {
             preparedStatement.setString(1, factionName);
@@ -192,8 +223,7 @@ public class FactionRepository {
         return new Faction(
                 UUID.fromString(rs.getString("uuid")),
                 new FactionName(rs.getString("name")),
-                rs.getString("color"),
-                UUID.fromString(rs.getString("owner_uuid")),
+                new FactionColor(rs.getString("color")),
                 Instant.ofEpochMilli(rs.getLong("created_at")),
                 rs.getBoolean("is_active"),
                 Instant.ofEpochMilli(rs.getLong("last_activity"))

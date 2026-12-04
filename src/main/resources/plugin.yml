@@ -11,3 +11,63 @@ commands:
     usage: "/faction"
     description: "Main simplefactions command. Preform /f help for more help."
     aliases: [f]
+    permission: simplefactions.use
+
+permissions:
+  simplefactions.*:
+    description: "Gives access to every SimpleFactions command."
+    default: op
+    children:
+      simplefactions.use: true
+      simplefactions.create: true
+      simplefactions.delete: true
+      simplefactions.list: true
+      simplefactions.owner: true
+      simplefactions.members: true
+      simplefactions.leave: true
+      simplefactions.kick: true
+      simplefactions.modify.*: true
+  simplefactions.use:
+    description: "Allows using /faction."
+    default: true
+  simplefactions.create:
+    description: "Allows creating a faction."
+    default: true
+  simplefactions.delete:
+    description: "Allows deleting your faction."
+    default: true
+  simplefactions.list:
+    description: "Allows listing all factions."
+    default: true
+  simplefactions.owner:
+    description: "Allows looking up the owner of a faction."
+    default: true
+  simplefactions.members:
+    description: "Allows listing the members of a faction."
+    default: true
+  simplefactions.leave:
+    description: "Allows leaving your faction."
+    default: true
+  simplefactions.kick:
+    description: "Allows kicking members from your faction."
+    default: true
+  simplefactions.modify.*:
+    description: "Allows every /faction modify subcommand."
+    default: true
+    children:
+      simplefactions.modify: true
+      simplefactions.modify.name: true
+      simplefactions.modify.color: true
+      simplefactions.modify.owner: true
+  simplefactions.modify:
+    description: "Allows using /faction modify."
+    default: true
+  simplefactions.modify.name:
+    description: "Allows renaming your faction."
+    default: true
+  simplefactions.modify.color:
+    description: "Allows changing your faction's color."
+    default: true
+  simplefactions.modify.owner:
+    description: "Allows transferring ownership of your faction."
+    default: true

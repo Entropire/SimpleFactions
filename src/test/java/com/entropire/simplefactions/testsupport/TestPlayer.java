@@ -7,7 +7,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.bukkit.entity.Player;
@@ -21,6 +23,7 @@ public final class TestPlayer {
     public final Player player = mock(Player.class);
 
     private final List<String> messages = new ArrayList<>();
+    private final Set<String> denied = new HashSet<>();
 
     TestPlayer(UUID uuid, String name) {
         this.uuid = uuid;
@@ -28,6 +31,7 @@ public final class TestPlayer {
 
         when(player.getUniqueId()).thenReturn(uuid);
         when(player.getName()).thenReturn(name);
+        when(player.hasPermission(anyString())).thenAnswer(call -> !denied.contains(call.<String>getArgument(0)));
         doAnswer(call -> record(call.getArgument(0))).when(player).sendMessage(anyString());
 
         Player.Spigot spigot = mock(Player.Spigot.class);
@@ -47,6 +51,10 @@ public final class TestPlayer {
 
     public String allText() {
         return String.join("\n", messages);
+    }
+
+    public void deny(String permission) {
+        denied.add(permission);
     }
 
     public void clearMessages() {

@@ -1,37 +1,31 @@
-package com.entropire.simplefactions.command.sub;
+package com.entropire.simplefactions.command.simplefaction;
 
 import java.util.List;
 import java.util.logging.Level;
 
 import com.entropire.simplefactions.SimpleFactions;
 import com.entropire.simplefactions.chat.ChatMessage;
+import com.entropire.simplefactions.command.framework.PlayerCommandNode;
 import com.entropire.simplefactions.faction.Faction;
 import com.entropire.simplefactions.objects.Result;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import com.entropire.simplefactions.faction.FactionService;
-import com.entropire.simplefactions.command.CommandNode;
 
-public class CreateCommand extends CommandNode{
+public class CreateCommand extends PlayerCommandNode {
     
     private final FactionService factionService;
     
     public CreateCommand(FactionService factionService){
-        super("create", "Create a new faction.");
+        super("create", "Create a new faction.", "simplefactions.create");
         this.factionService = factionService;
     }
 
     @Override
-    public boolean execute(CommandSender sender, String[] args){
-        if (!(sender instanceof Player player))
-        {
-            sender.sendMessage("Only players can preform this command!");
-            return false;
-        }
-        
+    public boolean execute(Player player, String[] args){
         if(args.length < 1){
-            help(args).sendTo(player);
+            help(player, args).sendTo(player);
             return true;
         }
 
@@ -40,7 +34,7 @@ public class CreateCommand extends CommandNode{
         Result<Faction> result = factionService.createFaction(args[0], color, player.getUniqueId());
 
         if (result instanceof Result.Success<Faction> success) {
-            player.sendMessage("Created faction " + success.value().name().value() + ".");
+            player.sendMessage("You have created the faction " + success.value().name().value() + ".");
         } else if (result instanceof Result.Failure<Faction> failure) {
             player.sendMessage(failure.message());
         } else if (result instanceof Result.Error<Faction> error) {
@@ -51,12 +45,12 @@ public class CreateCommand extends CommandNode{
     }
 
     @Override
-    public List<String> tabComplete(CommandSender sender, String[] args){
+    public List<String> tabComplete(Player player, String[] args){
         return List.of();
     }
 
     @Override
-    public ChatMessage help(String[] args) {
-        return new ChatMessage().text("/f create <FactionName>");
+    public ChatMessage help(CommandSender sender, String[] args) {
+        return new ChatMessage().text("/f create <faction name>");
     }
 }

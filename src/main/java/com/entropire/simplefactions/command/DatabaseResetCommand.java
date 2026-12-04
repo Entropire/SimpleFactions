@@ -64,7 +64,7 @@ public class DatabaseResetCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage("Could not reset the database: " + failure.message());
             } else if (resetResult instanceof Result.Error<Path> error) {
                 SimpleFactions.getPluginLogger().log(Level.SEVERE, error.message(), error.exception());
-                sender.sendMessage("Could not reset the database, see the server log for details.");
+                sender.sendMessage("Could not reset the database. See the server log for details.");
             }
             return;
         }
@@ -73,10 +73,10 @@ public class DatabaseResetCommand implements CommandExecutor, TabCompleter {
         Result<SchemaStatus> schemaResult = db.initSchema(pluginVersion);
         if (schemaResult instanceof Result.Success<SchemaStatus> schemaSuccess) {
             if (schemaSuccess.value() instanceof SchemaStatus.Incompatible) {
-                sender.sendMessage("The database was reset, but is still not compatible. This should not happen, please report it.");
+                sender.sendMessage("The database was reset, but it is still not compatible. This should not happen, so please report it.");
             } else {
                 onReady.run();
-                sender.sendMessage("Database reset. The old file was saved as " + backup.getFileName() + ".");
+                sender.sendMessage("The database has been reset. The old file was saved as " + backup.getFileName() + ".");
                 sender.sendMessage("SimpleFactions is enabled again.");
             }
         } else if (schemaResult instanceof Result.Failure<SchemaStatus> failure) {

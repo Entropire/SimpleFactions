@@ -3,6 +3,7 @@ package com.entropire.simplefactions.testharness.suites;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.addMember;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.factionOf;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.joinedPlayer;
+import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.query;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.run;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.tabComplete;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.uniqueFactionName;
@@ -29,7 +30,8 @@ public final class FactionLifecycleSuite implements Suite {
                 test("a player creates a faction and finds it in list, owner and members", this::createAndLookUp),
                 test("owner and members tab completion suggest faction names", this::factionNameCompletion),
                 test("the owner deletes the faction and every member ends up without one", this::deleteFaction),
-                test("/f list is split into pages of 10", this::listPages));
+                test("/f list is split into pages of 10", this::listPages),
+                test("the owner renames the faction and changes its color", this::modifyNameAndColor));
     }
 
     private void createAndLookUp() throws Exception {
@@ -37,7 +39,7 @@ public final class FactionLifecycleSuite implements Suite {
         String faction = uniqueFactionName("red");
 
         run(alice, "create " + faction);
-        Check.contains(alice.allText(), "Created faction " + faction + ".");
+        Check.contains(alice.allText(), "You have created the faction " + faction + ".");
         Check.equal(faction, factionOf(alice), "faction of the creator");
 
         alice.clearMessages();
@@ -46,7 +48,7 @@ public final class FactionLifecycleSuite implements Suite {
 
         alice.clearMessages();
         run(alice, "owner " + faction);
-        Check.equal(List.of(alice.name()), alice.messages(), "/f owner " + faction);
+        Check.equal(List.of("The owner of " + faction + " is " + alice.name() + "."), alice.messages(), "/f owner " + faction);
 
         alice.clearMessages();
         run(alice, "members");
@@ -77,7 +79,27 @@ public final class FactionLifecycleSuite implements Suite {
         Check.equal(null, factionOf(bob), "faction of the member after delete");
         alice.clearMessages();
         run(alice, "owner " + faction);
-        Check.contains(alice.allText(), "There is no faction named " + faction);
+        Check.contains(alice.allText(), "There is no faction named " + faction + ".");
+    }
+
+    private void modifyNameAndColor() throws Exception {
+        FakePlayer alice = joinedPlayer("Alice");
+        String faction = uniqueFactionName("red");
+        String renamed = uniqueFactionName("blue");
+        run(alice, "create " + faction);
+        alice.clearMessages();
+
+        run(alice, "modify name " + renamed);
+        Check.equal(List.of("Your faction has been renamed to " + renamed + "."), alice.messages(), "/f modify name");
+        Check.equal(renamed, factionOf(alice), "faction of the owner after renaming");
+        alice.clearMessages();
+        run(alice, "owner " + faction);
+        Check.contains(alice.allText(), "There is no faction named " + faction + ".");
+
+        alice.clearMessages();
+        run(alice, "modify color #FF0000");
+        Check.equal(List.of("Your faction color has been changed to #ff0000."), alice.messages(), "/f modify color");
+        Check.equal("#ff0000", query("SELECT color FROM factions WHERE name = ?", renamed), "color of the faction");
     }
 
     private void listPages() throws Exception {
@@ -90,9 +112,9 @@ public final class FactionLifecycleSuite implements Suite {
         run(alice, "list 2");
         String secondPage = alice.allText();
 
-        Check.contains(firstPage, "List (1/");
-        Check.contains(firstPage, "Use /f list [n] to get page n of list");
-        Check.contains(secondPage, "List (2/");
+        Check.contains(firstPage, "Factions (1/");
+        Check.contains(firstPage, "Use /f list [n] to see page n.");
+        Check.contains(secondPage, "Factions (2/");
         Check.equal(10, ListedNames.of(firstPage).size(), "factions on the first page");
         Check.that(!ListedNames.of(secondPage).isEmpty(), "the second page is empty:\n" + secondPage);
         Check.that(ListedNames.of(secondPage).stream().noneMatch(ListedNames.of(firstPage)::contains),

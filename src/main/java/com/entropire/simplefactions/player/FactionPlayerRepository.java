@@ -4,8 +4,12 @@ import com.entropire.simplefactions.objects.Result;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public class FactionPlayerRepository {
@@ -33,5 +37,40 @@ public class FactionPlayerRepository {
         }
 
         return new Result.Success<>(true);
+    }
+
+    public Result<Optional<FactionPlayer>> getByUuid(Connection connection, UUID uuid){
+        try (PreparedStatement preparedStatement = connection.prepareStatement("SELECT * FROM players WHERE uuid = ?")) {
+            preparedStatement.setString(1, uuid.toString());
+
+            try (ResultSet rs = preparedStatement.executeQuery()) {
+                return new Result.Success<>(rs.next() ? Optional.of(mapPlayer(rs)) : Optional.empty());
+            }
+        }
+        catch (SQLException e) {
+            return new Result.Error<>("Failed to retrieve player with uuid " + uuid.toString(), e);
+        }
+    }
+
+    public Result<Optional<FactionPlayer>> findByUsername(Connection connection, String username){
+        try (PreparedStatement preparedStatement = connection.prepareStatement("SELECT * FROM players WHERE username = ? COLLATE NOCASE")) {
+            preparedStatement.setString(1, username);
+
+            try (ResultSet rs = preparedStatement.executeQuery()) {
+                return new Result.Success<>(rs.next() ? Optional.of(mapPlayer(rs)) : Optional.empty());
+            }
+        }
+        catch (SQLException e) {
+            return new Result.Error<>("Failed to retrieve player with username " + username, e);
+        }
+    }
+
+    private static FactionPlayer mapPlayer(ResultSet rs) throws SQLException {
+        return new FactionPlayer(
+                UUID.fromString(rs.getString("uuid")),
+                rs.getString("username"),
+                ChatMode.valueOf(rs.getString("chat_mode")),
+                Instant.ofEpochMilli(rs.getLong("last_seen"))
+        );
     }
 }

@@ -3,18 +3,21 @@ package com.entropire.simplefactions.command;
 import java.util.List;
 
 import com.entropire.simplefactions.chat.ChatMessage;
-import com.entropire.simplefactions.command.sub.*;
+import com.entropire.simplefactions.command.framework.CommandNode;
+import com.entropire.simplefactions.command.framework.PlayerCommandNode;
+import com.entropire.simplefactions.command.simplefaction.*;
 import org.bukkit.command.CommandSender;
 
 import com.entropire.simplefactions.faction.FactionService;
 import com.entropire.simplefactions.faction.membership.FactionMembershipService;
+import org.bukkit.entity.Player;
 
-public class SimpleFactionCommand extends CommandNode {
+public class SimpleFactionCommand extends PlayerCommandNode {
 
     private static final int HELP_PAGE_SIZE = 10;
 
     public SimpleFactionCommand(FactionService factionService, FactionMembershipService membershipService){
-        super("simplefactions", "");
+        super("simplefactions", "", "simplefactions.use");
         register(new CreateCommand(factionService));
         register(new DeleteCommand(factionService));
         register(new ListCommand(factionService));
@@ -22,21 +25,22 @@ public class SimpleFactionCommand extends CommandNode {
         register(new MembersCommand(factionService));
         register(new LeaveCommand(membershipService));
         register(new KickCommand(membershipService));
+        register(new ModifyCommand(factionService, membershipService));
     }
 
     @Override
-    public boolean execute(CommandSender sender, String[] args){
+    public boolean execute(Player player, String[] args){
         return true;
     }
 
     @Override
-    public List<String> tabComplete(CommandSender sender, String[] args){
+    public List<String> tabComplete(Player player, String[] args){
         return List.of();
     }
 
     @Override
-    public ChatMessage help(String[] args) {
-        List<CommandNode> children = getChildren();
+    public ChatMessage help(CommandSender sender, String[] args) {
+        List<CommandNode> children = getChildren(sender);
         int maxPage = Math.max(1, (children.size() + HELP_PAGE_SIZE - 1) / HELP_PAGE_SIZE);
         int page = Math.max(0, Math.min(parsePage(args) - 1, maxPage - 1));
 
@@ -44,7 +48,7 @@ public class SimpleFactionCommand extends CommandNode {
         int to = Math.min(from + HELP_PAGE_SIZE, children.size());
 
         return new ChatMessage()
-                .textIf(maxPage > 1, "Use /f help [n] to get page n of help")
+                .textIf(maxPage > 1, "Use /f help [n] to see page n.")
                 .textIf(maxPage > 1, "(Page " + (page + 1) + "/" + maxPage + ")")
                 .list(children.subList(from, to)
                         .stream()

@@ -1,9 +1,9 @@
-package com.entropire.simplefactions.command.sub;
+package com.entropire.simplefactions.command.simplefaction;
 
+import com.entropire.simplefactions.command.framework.PlayerCommandNode;
 import com.entropire.simplefactions.faction.FactionService;
 import com.entropire.simplefactions.SimpleFactions;
 import com.entropire.simplefactions.chat.ChatMessage;
-import com.entropire.simplefactions.command.CommandNode;
 import com.entropire.simplefactions.faction.FactionMembersPage;
 import com.entropire.simplefactions.objects.Pageable;
 import com.entropire.simplefactions.objects.Result;
@@ -14,22 +14,17 @@ import org.bukkit.entity.Player;
 import java.util.List;
 import java.util.logging.Level;
 
-public class MembersCommand extends CommandNode {
+public class MembersCommand extends PlayerCommandNode {
 
     private final FactionService factionService;
 
     public MembersCommand(FactionService factionService) {
-        super("members", "Return the list of members of a faction.");
+        super("members", "List the members of a faction.", "simplefactions.members");
         this.factionService = factionService;
     }
 
     @Override
-    public boolean execute(CommandSender sender, String[] args) {
-        if (!(sender instanceof Player player)) {
-            sender.sendMessage("Only players can preform this command!");
-            return true;
-        }
-
+    public boolean execute(Player player, String[] args) {
         boolean ownFaction = args.length == 0 || (args.length == 1 && isNumber(args[0]));
 
         Result<FactionMembersPage> result;
@@ -62,8 +57,8 @@ public class MembersCommand extends CommandNode {
                         factionPlayerPage.maxPages());
 
         String pageHint = ownFaction
-                ? "Use /f members [n] to get page n"
-                : "Use /f members " + factionName + " [n] to get page n";
+                ? "Use /f members [n] to see page n."
+                : "Use /f members " + factionName + " [n] to see page n.";
 
         ChatMessage message = new ChatMessage()
                 .title(title)
@@ -88,7 +83,7 @@ public class MembersCommand extends CommandNode {
     }
     
     @Override
-    public List<String> tabComplete(CommandSender sender, String[] args) {
+    public List<String> tabComplete(Player player, String[] args) {
         if (args.length != 1 || args[0].isEmpty()) return List.of();
 
         Result<Pageable<String>> result = factionService.getFactionNames(new Pageable<>(0, 20), args[0]);
@@ -100,7 +95,7 @@ public class MembersCommand extends CommandNode {
     }
 
     @Override
-    public ChatMessage help(String[] args) {
+    public ChatMessage help(CommandSender sender, String[] args) {
         return new ChatMessage().text("/f members <faction name> [page]");
     }
 }
