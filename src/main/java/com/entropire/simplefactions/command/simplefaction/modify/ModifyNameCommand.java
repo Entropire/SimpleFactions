@@ -3,6 +3,7 @@ package com.entropire.simplefactions.command.simplefaction.modify;
 import com.entropire.simplefactions.SimpleFactions;
 import com.entropire.simplefactions.chat.ChatMessage;
 import com.entropire.simplefactions.command.framework.PlayerCommandNode;
+import com.entropire.simplefactions.faction.FactionName;
 import com.entropire.simplefactions.faction.FactionService;
 import com.entropire.simplefactions.objects.Result;
 import org.bukkit.command.CommandSender;
@@ -27,12 +28,12 @@ public class ModifyNameCommand extends PlayerCommandNode {
             return true;
         }
 
-        Result<Boolean> result = factionService.setFactionName(player.getUniqueId(), args[0]);
-        if (result instanceof Result.Success<Boolean>) {
-            player.sendMessage("Your faction has been renamed to " + args[0] + ".");
-        } else if (result instanceof Result.Failure<Boolean> failure) {
+        Result<FactionName> result = factionService.setFactionName(player.getUniqueId(), args[0]);
+        if (result instanceof Result.Success<FactionName> success) {
+            player.sendMessage("Your faction has been renamed to " + success.value().value() + ".");
+        } else if (result instanceof Result.Failure<FactionName> failure) {
             player.sendMessage(failure.message());
-        } else if (result instanceof Result.Error<Boolean> error) {
+        } else if (result instanceof Result.Error<FactionName> error) {
             SimpleFactions.getPluginLogger().log(Level.SEVERE, error.message(), error.exception());
             player.sendMessage("Something went wrong while renaming your faction.");
         }

@@ -6,13 +6,13 @@ import java.util.UUID;
 public record Faction(
         UUID uuid,
         FactionName name,
-        String color,
+        FactionColor color,
         UUID ownerUUID,
         Instant createdAt,
         boolean isActive,
         Instant lastActivity
 ) {
-    public Faction(FactionName name, String color, UUID ownerUUID) {
+    public Faction(FactionName name, FactionColor color, UUID ownerUUID) {
         this(null, requireName(name), requireColor(color), requireOwner(ownerUUID), null, false, null);
     }
 
@@ -23,9 +23,9 @@ public record Faction(
         return name;
     }
 
-    private static String requireColor(String color) {
-        if (color == null || color.isBlank() || !color.matches("^#[a-fA-F0-9]{6}$")) {
-            throw new IllegalArgumentException("color cannot be null or blank");
+    private static FactionColor requireColor(FactionColor color) {
+        if (color == null) {
+            throw new IllegalArgumentException("color cannot be null");
         }
         return color;
     }

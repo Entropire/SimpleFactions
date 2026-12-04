@@ -16,7 +16,7 @@ public class ModifyCommand extends PlayerCommandNode {
     public ModifyCommand(FactionService factionService) {
         super("modify", "Modify your faction.", "simplefactions.modify");
         register(new ModifyOwnerCommand());
-        register(new ModifyColorCommand());
+        register(new ModifyColorCommand(factionService));
         register(new ModifyNameCommand(factionService));
     }
 

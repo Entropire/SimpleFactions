@@ -33,7 +33,7 @@ public class FactionRepository {
         try (PreparedStatement preparedStatement = connection.prepareStatement("INSERT INTO factions (uuid, name, color, owner_uuid) VALUES (?, ?, ?, ?)")) {
             preparedStatement.setString(1, created.uuid().toString());
             preparedStatement.setString(2, faction.name().value());
-            preparedStatement.setString(3, faction.color());
+            preparedStatement.setString(3, faction.color().value());
             preparedStatement.setString(4, faction.ownerUUID().toString());
             preparedStatement.executeUpdate();
         }
@@ -194,6 +194,23 @@ public class FactionRepository {
         return new Result.Success<>(true);
     }
 
+    public Result<Boolean> setFactionColor(Connection connection, UUID factionUUID, String newColor){
+        try (PreparedStatement preparedStatement = connection.prepareStatement("UPDATE factions SET color = ? WHERE uuid = ?")){
+            preparedStatement.setString(1, newColor);
+            preparedStatement.setString(2, factionUUID.toString());
+
+            if (preparedStatement.executeUpdate() == 0) {
+                return new Result.Failure<>("Your faction no longer exists.");
+            }
+        }
+        catch (SQLException e) {
+            return new Result.Error<>("Failed to set new faction color", e);
+        }
+
+        return new Result.Success<>(true);
+    }
+
+
     public Result<Integer> getFactionMembersCount(Connection connection, String factionName){
         try (PreparedStatement preparedStatement = connection.prepareStatement("SELECT COUNT(*) FROM faction_memberships m JOIN factions f ON f.uuid = m.faction_uuid WHERE f.name = ?")) {
             preparedStatement.setString(1, factionName);
@@ -211,7 +228,7 @@ public class FactionRepository {
         return new Faction(
                 UUID.fromString(rs.getString("uuid")),
                 new FactionName(rs.getString("name")),
-                rs.getString("color"),
+                new FactionColor(rs.getString("color")),
                 UUID.fromString(rs.getString("owner_uuid")),
                 Instant.ofEpochMilli(rs.getLong("created_at")),
                 rs.getBoolean("is_active"),

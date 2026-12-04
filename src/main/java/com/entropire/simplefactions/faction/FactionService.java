@@ -32,14 +32,17 @@ public class FactionService {
         Result<FactionName> factionNameResult = FactionName.parse(rawName);
         if (!(factionNameResult instanceof Result.Success<FactionName> factionNameSuccess)) return factionNameResult.propagate();
         FactionName factionName = factionNameSuccess.value();
-        if (color == null || !color.matches("^#[a-fA-F0-9]{6}$")) return new Result.Failure<>("A faction color must be a hex color like #ff0000.");
+
+        Result<FactionColor> factionColorResult = FactionColor.parse(color);
+        if (!(factionColorResult instanceof Result.Success<FactionColor> factionColorSuccess)) return factionColorResult.propagate();
+        FactionColor factionColor = factionColorSuccess.value();
 
         return db.transaction(conn -> {
             Result<Optional<FactionMembership>> existingResult = membershipRepository.findByPlayerUuid(conn, ownerUuid);
             if (!(existingResult instanceof Result.Success<Optional<FactionMembership>> existingSuccess)) return existingResult.propagate();
             if (existingSuccess.value().isPresent()) return new Result.Failure<>("You are already in a faction.");
 
-            Result<Faction> factionResult = factionRepository.save(conn, new Faction(factionName, color, ownerUuid));
+            Result<Faction> factionResult = factionRepository.save(conn, new Faction(factionName, factionColor, ownerUuid));
             if (!(factionResult instanceof Result.Success<Faction> factionSuccess)) return factionResult;
             Faction faction = factionSuccess.value();
 
@@ -151,7 +154,7 @@ public class FactionService {
         return new Result.Success<>(new FactionMembersPage(faction, new Pageable<>(members, page, maxPages, pageable.itemsPerPage())));
     }
 
-    public Result<Boolean> setFactionName(UUID playerUuid, String rawName) {
+    public Result<FactionName> setFactionName(UUID playerUuid, String rawName) {
         Result<FactionName> factionNameResult = FactionName.parse(rawName);
         if (!(factionNameResult instanceof Result.Success<FactionName> factionNameSuccess)) return factionNameResult.propagate();
         FactionName factionName = factionNameSuccess.value();
@@ -162,7 +165,28 @@ public class FactionService {
             FactionMembership membership = memberSuccess.value();
             if (membership.role() != Role.OWNER) return new Result.Failure<>("Only the owner can rename the faction.");
 
-            return factionRepository.setFactionName(conn, membership.factionUuid(), factionName.value());
+            Result<Boolean> updateResult = factionRepository.setFactionName(conn, membership.factionUuid(), factionName.value());
+            if (!updateResult.isSuccess()) return updateResult.propagate();
+
+            return new Result.Success<>(factionName);
+        });
+    }
+
+    public Result<FactionColor> setFactionColor(UUID playerUuid, String color) {
+        Result<FactionColor> factionColorResult = FactionColor.parse(color);
+        if (!(factionColorResult instanceof Result.Success<FactionColor> factionColorSuccess)) return factionColorResult.propagate();
+        FactionColor factionColor = factionColorSuccess.value();
+
+        return db.transaction(conn -> {
+            Result<FactionMembership> memberResult = Result.require(membershipRepository.findByPlayerUuid(conn, playerUuid), "You are not in a faction.");
+            if (!(memberResult instanceof Result.Success<FactionMembership> memberSuccess)) return memberResult.propagate();
+            FactionMembership membership = memberSuccess.value();
+            if (membership.role() != Role.OWNER) return new Result.Failure<>("Only the owner can change the faction color.");
+
+            Result<Boolean> updateResult = factionRepository.setFactionColor(conn, membership.factionUuid(), factionColor.value());
+            if (!updateResult.isSuccess()) return updateResult.propagate();
+
+            return new Result.Success<>(factionColor);
         });
     }
 }
