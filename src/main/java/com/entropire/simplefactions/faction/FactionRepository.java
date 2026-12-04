@@ -24,25 +24,20 @@ public class FactionRepository {
             uuid,
             faction.name(),
             faction.color(),
-            faction.ownerUUID(),
             null,
             true,
             null
             );
 
-        try (PreparedStatement preparedStatement = connection.prepareStatement("INSERT INTO factions (uuid, name, color, owner_uuid) VALUES (?, ?, ?, ?)")) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement("INSERT INTO factions (uuid, name, color) VALUES (?, ?, ?)")) {
             preparedStatement.setString(1, created.uuid().toString());
             preparedStatement.setString(2, faction.name().value());
             preparedStatement.setString(3, faction.color().value());
-            preparedStatement.setString(4, faction.ownerUUID().toString());
             preparedStatement.executeUpdate();
         }
         catch (SQLException e) {
             String message = e.getMessage().toLowerCase();
 
-            if (message.contains("unique constraint failed: factions.owner_uuid")) {
-                return new Result.Failure<>("You already own a faction.");
-            }
             if (message.contains("unique constraint failed: factions.name")) {
                 return new Result.Failure<>("That faction name is already taken.");
             }
@@ -95,7 +90,7 @@ public class FactionRepository {
     }
 
     public Result<Optional<FactionPlayer>> findOwner(Connection connection, String factionName){
-        try (PreparedStatement preparedStatement = connection.prepareStatement("SELECT p.* FROM factions f JOIN players p ON p.uuid = f.owner_uuid WHERE f.name = ?")) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement("SELECT p.* FROM factions f JOIN faction_memberships m ON m.faction_uuid = f.uuid AND m.role = 'OWNER' JOIN players p ON p.uuid = m.player_uuid WHERE f.name = ?")) {
             preparedStatement.setString(1, factionName);
 
             try (ResultSet rs = preparedStatement.executeQuery()) {
@@ -229,7 +224,6 @@ public class FactionRepository {
                 UUID.fromString(rs.getString("uuid")),
                 new FactionName(rs.getString("name")),
                 new FactionColor(rs.getString("color")),
-                UUID.fromString(rs.getString("owner_uuid")),
                 Instant.ofEpochMilli(rs.getLong("created_at")),
                 rs.getBoolean("is_active"),
                 Instant.ofEpochMilli(rs.getLong("last_activity"))

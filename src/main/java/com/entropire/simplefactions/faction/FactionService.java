@@ -42,7 +42,7 @@ public class FactionService {
             if (!(existingResult instanceof Result.Success<Optional<FactionMembership>> existingSuccess)) return existingResult.propagate();
             if (existingSuccess.value().isPresent()) return new Result.Failure<>("You are already in a faction.");
 
-            Result<Faction> factionResult = factionRepository.save(conn, new Faction(factionName, factionColor, ownerUuid));
+            Result<Faction> factionResult = factionRepository.save(conn, new Faction(factionName, factionColor));
             if (!(factionResult instanceof Result.Success<Faction> factionSuccess)) return factionResult;
             Faction faction = factionSuccess.value();
 

@@ -53,9 +53,11 @@ class DataBaseConcurrencyTest {
         db = new DataBaseContext(tempDir.resolve("Simple-Faction.db").toString());
         assertInstanceOf(Result.Success.class, db.initSchema("test"));
 
-        factionService = new FactionService(db, new FactionRepository(), membershipRepository);
-        membershipService = new FactionMembershipService(db, membershipRepository);
-        playerService = new FactionPlayerService(db, new FactionPlayerRepository());
+        FactionRepository factionRepository = new FactionRepository();
+        FactionPlayerRepository playerRepository = new FactionPlayerRepository();
+        factionService = new FactionService(db, factionRepository, membershipRepository);
+        membershipService = new FactionMembershipService(db, membershipRepository, playerRepository);
+        playerService = new FactionPlayerService(db, playerRepository);
         executor = Executors.newFixedThreadPool(THREADS);
     }
 

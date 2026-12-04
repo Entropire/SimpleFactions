@@ -87,7 +87,7 @@ class SqliteCompatibilityTest {
         UUID factionUuid = success(db.transaction(conn -> {
             success(playerRepository.saveIfNotExists(conn, new FactionPlayer(ownerUuid, "Owner", null, null)));
             success(playerRepository.saveIfNotExists(conn, new FactionPlayer(memberUuid, "Member", null, null)));
-            Faction faction = success(factionRepository.save(conn, new Faction(success(FactionName.parse("testers")), success(FactionColor.parse("#ffffff")), ownerUuid)));
+            Faction faction = success(factionRepository.save(conn, new Faction(success(FactionName.parse("testers")), success(FactionColor.parse("#ffffff")))));
             success(membershipRepository.save(conn, new FactionMembership(ownerUuid, faction.uuid(), Role.OWNER, null)));
             success(membershipRepository.save(conn, new FactionMembership(memberUuid, faction.uuid(), Role.MEMBER, null)));
             return new Result.Success<>(faction.uuid());

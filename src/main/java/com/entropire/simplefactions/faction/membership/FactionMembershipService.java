@@ -6,14 +6,18 @@ import java.util.UUID;
 import com.entropire.simplefactions.database.DataBaseContext;
 import com.entropire.simplefactions.objects.Pageable;
 import com.entropire.simplefactions.objects.Result;
+import com.entropire.simplefactions.player.FactionPlayer;
+import com.entropire.simplefactions.player.FactionPlayerRepository;
 
 public class FactionMembershipService {
     private final DataBaseContext db;
     private final FactionMembershipRepository membershipRepository;
+    private final FactionPlayerRepository playerRepository;
 
-    public FactionMembershipService(DataBaseContext db, FactionMembershipRepository membershipRepository) {
+    public FactionMembershipService(DataBaseContext db, FactionMembershipRepository membershipRepository, FactionPlayerRepository playerRepository) {
         this.db = db;
         this.membershipRepository = membershipRepository;
+        this.playerRepository = playerRepository;
     }
 
     public Result<FactionMembership> leaveFaction(UUID playerUuid) {
@@ -53,6 +57,30 @@ public class FactionMembershipService {
             if (!(namesResult instanceof Result.Success<List<String>> namesSuccess)) return namesResult.propagate();
 
             return new Result.Success<>(new Pageable<>(namesSuccess.value(), pageable.currentPage(), 1, pageable.itemsPerPage()));
+        });
+    }
+
+    public Result<FactionPlayer> setFactionOwner(UUID playerUuid, String newOwnerName) {
+        return db.transaction(conn -> {
+            Result<FactionMembership> memberResult = Result.require(membershipRepository.findByPlayerUuid(conn, playerUuid), "You are not in a faction.");
+            if (!(memberResult instanceof Result.Success<FactionMembership> memberSuccess)) return memberResult.propagate();
+            FactionMembership membership = memberSuccess.value();
+            if (membership.role() != Role.OWNER) return new Result.Failure<>("Only the owner can transfer the faction ownership.");
+
+            String notInFaction = newOwnerName + " is not in your faction.";
+            Result<FactionPlayer> newOwnerResult = Result.require(playerRepository.findByUsername(conn, newOwnerName), notInFaction);
+            if (!(newOwnerResult instanceof Result.Success<FactionPlayer> newOwnerSuccess)) return newOwnerResult;
+            FactionPlayer newOwner = newOwnerSuccess.value();
+            if (newOwner.uuid().equals(playerUuid)) return new Result.Failure<>("You are already the owner of your faction.");
+
+            Result<FactionMembership> newOwnerMemberResult = Result.require(membershipRepository.findByPlayerUuid(conn, newOwner.uuid()), notInFaction);
+            if (!(newOwnerMemberResult instanceof Result.Success<FactionMembership> newOwnerMemberSuccess)) return newOwnerMemberResult.propagate();
+            if (!newOwnerMemberSuccess.value().factionUuid().equals(membership.factionUuid())) return new Result.Failure<>(notInFaction);
+
+            Result<Boolean> updateResult = membershipRepository.setFactionOwner(conn, playerUuid, newOwner.uuid());
+            if (!updateResult.isSuccess()) return updateResult.propagate();
+
+            return new Result.Success<>(newOwner);
         });
     }
 }

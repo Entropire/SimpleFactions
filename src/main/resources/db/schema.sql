@@ -15,16 +15,12 @@ CREATE TABLE IF NOT EXISTS factions (
     uuid TEXT PRIMARY KEY,
     name TEXT NOT NULL UNIQUE COLLATE NOCASE,
     color TEXT NOT NULL,
-    owner_uuid TEXT NOT NULL,
     created_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000),
     is_active INTEGER DEFAULT 1,
-    last_activity INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000),
-
-    UNIQUE(owner_uuid)
+    last_activity INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000)
     );
 
 CREATE INDEX IF NOT EXISTS idx_factions_name ON factions(name);
-CREATE INDEX IF NOT EXISTS idx_factions_owner ON factions(owner_uuid);
 CREATE INDEX IF NOT EXISTS idx_factions_active ON factions(is_active);
 
 -- =============================================================================

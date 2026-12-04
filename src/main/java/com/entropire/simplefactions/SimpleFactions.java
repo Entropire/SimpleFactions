@@ -63,7 +63,7 @@ public final class SimpleFactions extends JavaPlugin {
         FactionPlayerRepository playerRepository = new FactionPlayerRepository();
 
         FactionService factionService = new FactionService(db, factionRepository, membershipRepository);
-        FactionMembershipService membershipService = new FactionMembershipService(db, membershipRepository);
+        FactionMembershipService membershipService = new FactionMembershipService(db, membershipRepository, playerRepository);
         FactionPlayerService playerService = new FactionPlayerService(db, playerRepository);
 
         SimpleFactionCommand factionCommand = new SimpleFactionCommand(factionService, membershipService);
