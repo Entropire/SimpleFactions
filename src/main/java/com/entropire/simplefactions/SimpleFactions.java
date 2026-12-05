@@ -10,6 +10,7 @@ import com.entropire.simplefactions.faction.membership.FactionMembershipReposito
 import com.entropire.simplefactions.faction.membership.FactionMembershipService;
 import com.entropire.simplefactions.listener.PlayerJoinListener;
 import com.entropire.simplefactions.objects.Result;
+import com.entropire.simplefactions.player.DisplayNameService;
 import com.entropire.simplefactions.player.FactionPlayerRepository;
 import com.entropire.simplefactions.player.FactionPlayerService;
 
@@ -65,13 +66,14 @@ public final class SimpleFactions extends JavaPlugin {
         FactionService factionService = new FactionService(db, factionRepository, membershipRepository);
         FactionMembershipService membershipService = new FactionMembershipService(db, membershipRepository, playerRepository);
         FactionPlayerService playerService = new FactionPlayerService(db, playerRepository);
+        DisplayNameService displayNameService = new DisplayNameService(factionService);
 
-        SimpleFactionCommand factionCommand = new SimpleFactionCommand(factionService, membershipService);
+        SimpleFactionCommand factionCommand = new SimpleFactionCommand(factionService, membershipService, displayNameService);
         PluginCommand command = getCommand("faction");
         command.setExecutor(factionCommand);
         command.setTabCompleter(factionCommand);
 
-        getServer().getPluginManager().registerEvents(new PlayerJoinListener(playerService), this);
+        getServer().getPluginManager().registerEvents(new PlayerJoinListener(playerService, displayNameService), this);
     }
 
     private void startSafeMode(SchemaStatus.Incompatible incompatible) {

@@ -8,6 +8,8 @@ import com.entropire.simplefactions.SimpleFactions;
 import com.entropire.simplefactions.chat.ChatMessage;
 import com.entropire.simplefactions.command.framework.PlayerCommandNode;
 import com.entropire.simplefactions.objects.Result;
+import com.entropire.simplefactions.player.DisplayNameService;
+
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -17,10 +19,12 @@ import com.entropire.simplefactions.faction.FactionService;
 public class DeleteCommand extends PlayerCommandNode {
 
     private final FactionService factionService;
+    private final DisplayNameService displayNameService;
 
-    public DeleteCommand(FactionService factionService){
+    public DeleteCommand(FactionService factionService, DisplayNameService displayNameService){
         super("delete", "Delete your faction.", "simplefactions.delete");
         this.factionService = factionService;
+        this.displayNameService = displayNameService;
     }
     
     @Override
@@ -28,6 +32,7 @@ public class DeleteCommand extends PlayerCommandNode {
         Result<List<UUID>> result = factionService.deleteFaction(player.getUniqueId());
         if (result instanceof Result.Success<List<UUID>> success) {
             player.sendMessage("You have deleted your faction.");
+            displayNameService.refresh(success.value());
             for (UUID uuid : success.value()) {
                 if (uuid.equals(player.getUniqueId())) continue;
                 Player member = Bukkit.getPlayer(uuid);

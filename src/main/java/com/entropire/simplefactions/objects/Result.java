@@ -2,6 +2,8 @@ package com.entropire.simplefactions.objects;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public interface Result<T> {
     record Success<T>(T value) implements Result<T> {
@@ -30,5 +32,13 @@ public interface Result<T> {
         if (!(result instanceof Success<Optional<T>> success)) return result.propagate();
 
         return success.value().<Result<T>>map(Success::new).orElseGet(() -> new Failure<>(messageIfMissing));
+    }
+
+    static void logIfFailed(Logger logger, Result<?> result, String context) {
+        if (result instanceof Failure<?> failure) {
+            logger.warning(context + ": " + failure.message());
+        } else if (result instanceof Error<?> error) {
+            logger.log(Level.SEVERE, context + ": " + error.message(), error.exception());
+        }
     }
 }

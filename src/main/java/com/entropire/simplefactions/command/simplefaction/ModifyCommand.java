@@ -8,17 +8,19 @@ import com.entropire.simplefactions.command.simplefaction.modify.ModifyNameComma
 import com.entropire.simplefactions.command.simplefaction.modify.ModifyOwnerCommand;
 import com.entropire.simplefactions.faction.FactionService;
 import com.entropire.simplefactions.faction.membership.FactionMembershipService;
+import com.entropire.simplefactions.player.DisplayNameService;
+
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.List;
 
 public class ModifyCommand extends PlayerCommandNode {
-    public ModifyCommand(FactionService factionService, FactionMembershipService factionMembershipService) {
+    public ModifyCommand(FactionService factionService, FactionMembershipService factionMembershipService, DisplayNameService displayNameService) {
         super("modify", "Modify your faction.", "simplefactions.modify");
         register(new ModifyOwnerCommand(factionMembershipService));
-        register(new ModifyColorCommand(factionService));
-        register(new ModifyNameCommand(factionService));
+        register(new ModifyColorCommand(factionService, displayNameService));
+        register(new ModifyNameCommand(factionService, displayNameService));
     }
 
     @Override

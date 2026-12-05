@@ -10,22 +10,24 @@ import org.bukkit.command.CommandSender;
 
 import com.entropire.simplefactions.faction.FactionService;
 import com.entropire.simplefactions.faction.membership.FactionMembershipService;
+import com.entropire.simplefactions.player.DisplayNameService;
+
 import org.bukkit.entity.Player;
 
 public class SimpleFactionCommand extends PlayerCommandNode {
 
     private static final int HELP_PAGE_SIZE = 10;
 
-    public SimpleFactionCommand(FactionService factionService, FactionMembershipService membershipService){
+    public SimpleFactionCommand(FactionService factionService, FactionMembershipService membershipService, DisplayNameService displayNameService){
         super("simplefactions", "", "simplefactions.use");
-        register(new CreateCommand(factionService));
-        register(new DeleteCommand(factionService));
+        register(new CreateCommand(factionService, displayNameService));
+        register(new DeleteCommand(factionService, displayNameService));
         register(new ListCommand(factionService));
         register(new OwnerCommand(factionService));
         register(new MembersCommand(factionService));
-        register(new LeaveCommand(membershipService));
-        register(new KickCommand(membershipService));
-        register(new ModifyCommand(factionService, membershipService));
+        register(new LeaveCommand(membershipService, displayNameService));
+        register(new KickCommand(membershipService, displayNameService));
+        register(new ModifyCommand(factionService, membershipService, displayNameService));
     }
 
     @Override

@@ -6,6 +6,8 @@ import com.entropire.simplefactions.command.framework.PlayerCommandNode;
 import com.entropire.simplefactions.faction.FactionName;
 import com.entropire.simplefactions.faction.FactionService;
 import com.entropire.simplefactions.objects.Result;
+import com.entropire.simplefactions.player.DisplayNameService;
+
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -15,15 +17,17 @@ import java.util.logging.Level;
 public class ModifyNameCommand extends PlayerCommandNode {
 
     private final FactionService factionService;
+    private final DisplayNameService displayNameService;
 
-    public ModifyNameCommand(FactionService factionService) {
+    public ModifyNameCommand(FactionService factionService, DisplayNameService displayNameService) {
         super("name", "Modify the name of your faction.", "simplefactions.modify.name");
         this.factionService = factionService;
+        this.displayNameService = displayNameService;
     }
 
     @Override
     public boolean execute(Player player, String[] args) {
-        if  (args.length != 1) {
+        if (args.length != 1) {
             help(player, args).sendTo(player);
             return true;
         }
@@ -31,6 +35,7 @@ public class ModifyNameCommand extends PlayerCommandNode {
         Result<FactionName> result = factionService.setFactionName(player.getUniqueId(), args[0]);
         if (result instanceof Result.Success<FactionName> success) {
             player.sendMessage("Your faction has been renamed to " + success.value().value() + ".");
+            displayNameService.refreshFactionOf(player);
         } else if (result instanceof Result.Failure<FactionName> failure) {
             player.sendMessage(failure.message());
         } else if (result instanceof Result.Error<FactionName> error) {

@@ -28,7 +28,7 @@ public final class TestCommands {
 
     public TestCommands(TestDatabase test) {
         this.test = test;
-        this.command = new SimpleFactionCommand(test.factionService, test.membershipService);
+        this.command = new SimpleFactionCommand(test.factionService, test.membershipService, test.displayNameService);
     }
 
     public TestPlayer online(String name) {
