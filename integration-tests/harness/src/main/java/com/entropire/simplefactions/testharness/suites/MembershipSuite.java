@@ -1,16 +1,19 @@
 package com.entropire.simplefactions.testharness.suites;
 
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.addMember;
+import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.checkShownAs;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.factionOf;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.joinedPlayer;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.run;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.tabComplete;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.uniqueFactionName;
+import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.withPrefix;
 import static com.entropire.simplefactions.testharness.framework.Suite.test;
 
 import java.util.List;
 
 import com.entropire.simplefactions.testharness.framework.Check;
+import com.entropire.simplefactions.testharness.framework.Events;
 import com.entropire.simplefactions.testharness.framework.FakePlayer;
 import com.entropire.simplefactions.testharness.framework.ListedNames;
 import com.entropire.simplefactions.testharness.framework.Suite;
@@ -33,7 +36,20 @@ public final class MembershipSuite implements Suite {
                 test("a member sees their faction's owner with /f owner", this::ownFactionOwner),
                 test("/f members is split into pages of 10, for your own faction and for another", this::membersPages),
                 test("the owner transfers ownership to a member and can then leave", this::transferOwnership),
-                test("modify owner tab completion suggests members", this::transferCompletion));
+                test("modify owner tab completion suggests members", this::transferCompletion),
+                test("a member who joins is shown with the faction prefix", this::joinShowsPrefix));
+    }
+
+    private void joinShowsPrefix() throws Exception {
+        FakePlayer alice = joinedPlayer("Alice");
+        FakePlayer bob = joinedPlayer("Bob");
+        String faction = uniqueFactionName("red");
+        run(alice, "create " + faction + " #00ff00");
+        addMember(faction, bob);
+
+        Events.join(bob);
+
+        checkShownAs(bob, withPrefix(bob, faction, "#00ff00"), "of a member after joining");
     }
 
     private void ownFactionOwner() throws Exception {
@@ -65,6 +81,7 @@ public final class MembershipSuite implements Suite {
         run(alice, "leave");
         Check.contains(alice.allText(), "You have left your faction.");
         Check.equal(faction, factionOf(bob), "faction of the new owner after the old owner left");
+        checkShownAs(alice, alice.name(), "of the old owner after leaving");
     }
 
     private void transferCompletion() throws Exception {
@@ -110,11 +127,13 @@ public final class MembershipSuite implements Suite {
         String faction = uniqueFactionName("red");
         run(alice, "create " + faction);
         addMember(faction, bob);
+        Events.join(bob);
 
         run(alice, "kick " + bob.name());
 
         Check.contains(alice.allText(), "You have kicked " + bob.name() + " from your faction.");
         Check.equal(null, factionOf(bob), "faction of the kicked member");
+        checkShownAs(bob, bob.name(), "of the kicked member");
         run(bob, "members");
         Check.contains(bob.allText(), "You are not in a faction.");
     }

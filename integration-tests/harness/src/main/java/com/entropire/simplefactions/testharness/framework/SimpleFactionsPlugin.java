@@ -15,6 +15,8 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.Plugin;
 
+import net.md_5.bungee.api.ChatColor;
+
 public final class SimpleFactionsPlugin {
 
     public static final String NAME = "SimpleFactions";
@@ -48,6 +50,7 @@ public final class SimpleFactionsPlugin {
 
     public static FakePlayer joinedPlayer(String name) throws ReflectiveOperationException {
         FakePlayer player = new FakePlayer(name + COUNTER.incrementAndGet());
+        FakePlayerLookup.markOnline(player);
         Events.join(player);
         return player;
     }
@@ -60,6 +63,15 @@ public final class SimpleFactionsPlugin {
         execute("INSERT INTO faction_memberships (player_uuid, faction_uuid, role) "
                 + "SELECT ?, uuid, 'MEMBER' FROM factions WHERE name = ?", player.uuid().toString(), factionName);
         Check.equal(factionName, factionOf(player), "faction of " + player.name() + " after adding them as a member");
+    }
+
+    public static String withPrefix(FakePlayer player, String faction, String color) {
+        return ChatColor.of(color) + "[" + faction + "] " + player.name() + ChatColor.RESET;
+    }
+
+    public static void checkShownAs(FakePlayer player, String expected, String what) {
+        Check.equal(expected, player.displayName(), "display name " + what);
+        Check.equal(expected, player.playerListName(), "tab-list name " + what);
     }
 
     public static String factionOf(FakePlayer player) throws Exception {

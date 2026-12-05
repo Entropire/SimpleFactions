@@ -13,7 +13,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class SimpleFactionCommandTest {
 
-    private final SimpleFactionCommand command = new SimpleFactionCommand(null, null, null);
+    private final SimpleFactionCommand command = new SimpleFactionCommand(null, null, null, null);
     private final CommandSender sender = mock(CommandSender.class);
 
     @ParameterizedTest

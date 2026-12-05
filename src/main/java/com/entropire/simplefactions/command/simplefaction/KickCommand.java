@@ -8,8 +8,8 @@ import com.entropire.simplefactions.faction.membership.FactionMembership;
 import com.entropire.simplefactions.objects.Pageable;
 import com.entropire.simplefactions.objects.Result;
 import com.entropire.simplefactions.player.DisplayNameService;
+import com.entropire.simplefactions.player.PlayerLookup;
 
-import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -20,11 +20,13 @@ public class KickCommand extends PlayerCommandNode {
 
     private final FactionMembershipService membershipService;
     private final DisplayNameService displayNameService;
+    private final PlayerLookup playerLookup;
 
-    public KickCommand(FactionMembershipService membershipService, DisplayNameService displayNameService) {
+    public KickCommand(FactionMembershipService membershipService, DisplayNameService displayNameService, PlayerLookup playerLookup) {
         super("kick", "Kick a member from your faction.", "simplefactions.kick");
         this.membershipService = membershipService;
         this.displayNameService = displayNameService;
+        this.playerLookup = playerLookup;
     }
 
     @Override
@@ -39,7 +41,7 @@ public class KickCommand extends PlayerCommandNode {
         Result<FactionMembership> result = membershipService.kickFactionMember(player.getUniqueId(), memberName);
         if (result instanceof Result.Success<FactionMembership> success) {
             player.sendMessage("You have kicked " + memberName + " from your faction.");
-            Player member = Bukkit.getPlayer(success.value().playerUuid());
+            Player member = playerLookup.getPlayer(success.value().playerUuid());
             if (member != null) {
                 displayNameService.refresh(member);
                 member.sendMessage("You have been kicked from your faction.");

@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import com.entropire.simplefactions.SimpleFactions;
@@ -18,13 +17,15 @@ import net.md_5.bungee.api.ChatColor;
 public class DisplayNameService {
 
     private final FactionService factionService;
+    private final PlayerLookup playerLookup;
 
-    public DisplayNameService(FactionService factionService) {
+    public DisplayNameService(FactionService factionService, PlayerLookup playerLookup) {
         this.factionService = factionService;
+        this.playerLookup = playerLookup;
     }
 
     public void refresh(UUID playerUuid) {
-        Player player = Bukkit.getPlayer(playerUuid);
+        Player player = playerLookup.getPlayer(playerUuid);
         if (player == null) return;
 
         refresh(player);

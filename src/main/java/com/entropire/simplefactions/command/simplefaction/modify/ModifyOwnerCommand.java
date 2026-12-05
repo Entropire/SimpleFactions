@@ -7,7 +7,7 @@ import com.entropire.simplefactions.faction.membership.FactionMembershipService;
 import com.entropire.simplefactions.objects.Pageable;
 import com.entropire.simplefactions.objects.Result;
 import com.entropire.simplefactions.player.FactionPlayer;
-import org.bukkit.Bukkit;
+import com.entropire.simplefactions.player.PlayerLookup;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -17,15 +17,17 @@ import java.util.logging.Level;
 public class ModifyOwnerCommand extends PlayerCommandNode {
 
     private final FactionMembershipService factionMembershipService;
+    private final PlayerLookup playerLookup;
 
-    public ModifyOwnerCommand(FactionMembershipService factionMembershipService) {
+    public ModifyOwnerCommand(FactionMembershipService factionMembershipService, PlayerLookup playerLookup) {
         super("owner", "Change the owner of your faction.", "simplefactions.modify.owner");
         this.factionMembershipService = factionMembershipService;
+        this.playerLookup = playerLookup;
     }
 
     @Override
     public boolean execute(Player player, String[] args) {
-        if  (args.length != 1) {
+        if (args.length != 1) {
             help(player, args).sendTo(player);
             return true;
         }
@@ -33,7 +35,7 @@ public class ModifyOwnerCommand extends PlayerCommandNode {
         Result<FactionPlayer> result = factionMembershipService.setFactionOwner(player.getUniqueId(), args[0]);
         if (result instanceof Result.Success<FactionPlayer> success) {
             player.sendMessage("You have transferred the faction ownership to " + success.value().username() + ".");
-            Player newOwner = Bukkit.getPlayer(success.value().uuid());
+            Player newOwner = playerLookup.getPlayer(success.value().uuid());
             if (newOwner != null) newOwner.sendMessage("You are now the owner of your faction.");
         } else if (result instanceof Result.Failure<FactionPlayer> failure) {
             player.sendMessage(failure.message());
