@@ -10,10 +10,14 @@ import com.entropire.simplefactions.faction.membership.FactionMembershipReposito
 import com.entropire.simplefactions.faction.membership.FactionMembershipService;
 import com.entropire.simplefactions.listener.PlayerJoinListener;
 import com.entropire.simplefactions.objects.Result;
+import com.entropire.simplefactions.player.DisplayNameService;
 import com.entropire.simplefactions.player.FactionPlayerRepository;
 import com.entropire.simplefactions.player.FactionPlayerService;
+import com.entropire.simplefactions.player.PlayerLookup;
 
 import org.bukkit.command.PluginCommand;
+import org.bukkit.plugin.ServicePriority;
+import org.bukkit.plugin.ServicesManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
@@ -65,13 +69,21 @@ public final class SimpleFactions extends JavaPlugin {
         FactionService factionService = new FactionService(db, factionRepository, membershipRepository);
         FactionMembershipService membershipService = new FactionMembershipService(db, membershipRepository, playerRepository);
         FactionPlayerService playerService = new FactionPlayerService(db, playerRepository);
+        PlayerLookup playerLookup = playerLookup();
+        DisplayNameService displayNameService = new DisplayNameService(factionService, playerLookup);
 
-        SimpleFactionCommand factionCommand = new SimpleFactionCommand(factionService, membershipService);
+        SimpleFactionCommand factionCommand = new SimpleFactionCommand(factionService, membershipService, displayNameService, playerLookup);
         PluginCommand command = getCommand("faction");
         command.setExecutor(factionCommand);
         command.setTabCompleter(factionCommand);
 
-        getServer().getPluginManager().registerEvents(new PlayerJoinListener(playerService), this);
+        getServer().getPluginManager().registerEvents(new PlayerJoinListener(playerService, displayNameService), this);
+    }
+
+    private PlayerLookup playerLookup() {
+        ServicesManager services = getServer().getServicesManager();
+        services.register(PlayerLookup.class, getServer()::getPlayer, this, ServicePriority.Lowest);
+        return uuid -> services.load(PlayerLookup.class).getPlayer(uuid);
     }
 
     private void startSafeMode(SchemaStatus.Incompatible incompatible) {

@@ -32,7 +32,7 @@ class PlayerJoinListenerTest {
         when(alice.getUniqueId()).thenReturn(UUID.randomUUID());
         when(alice.getName()).thenReturn("Alice");
         TestDatabase test = TestDatabase.create(tempDir);
-        listener = new PlayerJoinListener(test.playerService);
+        listener = new PlayerJoinListener(test.playerService, test.displayNameService);
         log = PluginLog.capture();
         test.corruptFile();
     }

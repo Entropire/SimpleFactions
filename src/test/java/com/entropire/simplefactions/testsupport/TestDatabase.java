@@ -5,7 +5,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
+
+import org.bukkit.entity.Player;
 
 import com.entropire.simplefactions.database.DataBaseContext;
 import com.entropire.simplefactions.faction.FactionRepository;
@@ -13,6 +18,7 @@ import com.entropire.simplefactions.faction.FactionService;
 import com.entropire.simplefactions.faction.membership.FactionMembershipRepository;
 import com.entropire.simplefactions.faction.membership.FactionMembershipService;
 import com.entropire.simplefactions.objects.Result;
+import com.entropire.simplefactions.player.DisplayNameService;
 import com.entropire.simplefactions.player.FactionPlayerRepository;
 import com.entropire.simplefactions.player.FactionPlayerService;
 
@@ -27,6 +33,8 @@ public final class TestDatabase {
     public final FactionService factionService;
     public final FactionMembershipService membershipService;
     public final FactionPlayerService playerService;
+    public final DisplayNameService displayNameService;
+    public final Map<UUID, Player> onlinePlayers = new HashMap<>();
 
     public final Given given;
 
@@ -38,6 +46,7 @@ public final class TestDatabase {
         this.factionService = new FactionService(db, factionRepository, membershipRepository);
         this.membershipService = new FactionMembershipService(db, membershipRepository, playerRepository);
         this.playerService = new FactionPlayerService(db, playerRepository);
+        this.displayNameService = new DisplayNameService(factionService, onlinePlayers::get);
         this.given = new Given(this);
     }
 

@@ -189,4 +189,26 @@ public class FactionService {
             return new Result.Success<>(factionColor);
         });
     }
+
+    public Result<Optional<Faction>> findPlayerFaction(UUID playerUuid) {
+        return db.withConnection(conn -> {
+            Result<Optional<FactionMembership>> membershipResult = membershipRepository.findByPlayerUuid(conn, playerUuid);
+            if (!(membershipResult instanceof Result.Success<Optional<FactionMembership>> membershipSuccess)) return membershipResult.propagate();
+            if (membershipSuccess.value().isEmpty()) return new Result.Success<>(Optional.empty());
+
+            return factionRepository.findByUuid(conn, membershipSuccess.value().get().factionUuid());
+        });
+    }
+
+    public Result<List<UUID>> getPlayerFactionMemberUuids(UUID playerUuid) {
+        return db.withConnection(conn -> {
+            Result<FactionMembership> membershipResult = Result.require(membershipRepository.findByPlayerUuid(conn, playerUuid), "Player is not in a faction.");
+            if (!(membershipResult instanceof Result.Success<FactionMembership> membershipSuccess)) return membershipResult.propagate();
+
+            Result<List<FactionMembership>> membersResult = membershipRepository.getAllByFactionUuid(conn, membershipSuccess.value().factionUuid());
+            if (!(membersResult instanceof Result.Success<List<FactionMembership>> membersSuccess)) return membersResult.propagate();
+
+            return new Result.Success<>(membersSuccess.value().stream().map(FactionMembership::playerUuid).toList());
+        });
+    }
 }

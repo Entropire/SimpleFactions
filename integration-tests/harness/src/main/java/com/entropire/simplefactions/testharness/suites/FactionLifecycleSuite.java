@@ -1,17 +1,20 @@
 package com.entropire.simplefactions.testharness.suites;
 
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.addMember;
+import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.checkShownAs;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.factionOf;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.joinedPlayer;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.query;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.run;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.tabComplete;
 import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.uniqueFactionName;
+import static com.entropire.simplefactions.testharness.framework.SimpleFactionsPlugin.withPrefix;
 import static com.entropire.simplefactions.testharness.framework.Suite.test;
 
 import java.util.List;
 
 import com.entropire.simplefactions.testharness.framework.Check;
+import com.entropire.simplefactions.testharness.framework.Events;
 import com.entropire.simplefactions.testharness.framework.FakePlayer;
 import com.entropire.simplefactions.testharness.framework.ListedNames;
 import com.entropire.simplefactions.testharness.framework.Suite;
@@ -41,6 +44,7 @@ public final class FactionLifecycleSuite implements Suite {
         run(alice, "create " + faction);
         Check.contains(alice.allText(), "You have created the faction " + faction + ".");
         Check.equal(faction, factionOf(alice), "faction of the creator");
+        checkShownAs(alice, withPrefix(alice, faction, "#ffffff"), "of the creator");
 
         alice.clearMessages();
         run(alice, "list");
@@ -71,12 +75,15 @@ public final class FactionLifecycleSuite implements Suite {
         String faction = uniqueFactionName("red");
         run(alice, "create " + faction);
         addMember(faction, bob);
+        Events.join(bob);
 
         run(alice, "delete");
 
         Check.contains(alice.allText(), "You have deleted your faction.");
         Check.equal(null, factionOf(alice), "faction of the owner after delete");
         Check.equal(null, factionOf(bob), "faction of the member after delete");
+        checkShownAs(alice, alice.name(), "of the owner after delete");
+        checkShownAs(bob, bob.name(), "of the member after delete");
         alice.clearMessages();
         run(alice, "owner " + faction);
         Check.contains(alice.allText(), "There is no faction named " + faction + ".");
@@ -84,14 +91,19 @@ public final class FactionLifecycleSuite implements Suite {
 
     private void modifyNameAndColor() throws Exception {
         FakePlayer alice = joinedPlayer("Alice");
+        FakePlayer bob = joinedPlayer("Bob");
         String faction = uniqueFactionName("red");
         String renamed = uniqueFactionName("blue");
         run(alice, "create " + faction);
+        addMember(faction, bob);
+        Events.join(bob);
         alice.clearMessages();
 
         run(alice, "modify name " + renamed);
         Check.equal(List.of("Your faction has been renamed to " + renamed + "."), alice.messages(), "/f modify name");
         Check.equal(renamed, factionOf(alice), "faction of the owner after renaming");
+        checkShownAs(alice, withPrefix(alice, renamed, "#ffffff"), "of the owner after renaming");
+        checkShownAs(bob, withPrefix(bob, renamed, "#ffffff"), "of a member after renaming");
         alice.clearMessages();
         run(alice, "owner " + faction);
         Check.contains(alice.allText(), "There is no faction named " + faction + ".");
@@ -100,6 +112,8 @@ public final class FactionLifecycleSuite implements Suite {
         run(alice, "modify color #FF0000");
         Check.equal(List.of("Your faction color has been changed to #ff0000."), alice.messages(), "/f modify color");
         Check.equal("#ff0000", query("SELECT color FROM factions WHERE name = ?", renamed), "color of the faction");
+        checkShownAs(alice, withPrefix(alice, renamed, "#ff0000"), "of the owner after changing the color");
+        checkShownAs(bob, withPrefix(bob, renamed, "#ff0000"), "of a member after changing the color");
     }
 
     private void listPages() throws Exception {

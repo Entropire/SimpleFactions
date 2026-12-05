@@ -18,6 +18,8 @@ public final class FakePlayer implements InvocationHandler {
     private final List<String> messages = Collections.synchronizedList(new ArrayList<>());
     private final Player player;
     private Object spigot;
+    private volatile String displayName;
+    private volatile String playerListName;
 
     public FakePlayer(String name) {
         this(UUID.randomUUID(), name);
@@ -26,7 +28,9 @@ public final class FakePlayer implements InvocationHandler {
     private FakePlayer(UUID uuid, String name) {
         this.uuid = uuid;
         this.name = name;
-        this.player = (Player) Proxy.newProxyInstance(
+        this.displayName = name;
+        this.playerListName = name;
+        this.player =(Player) Proxy.newProxyInstance(
                 Player.class.getClassLoader(), new Class<?>[] {Player.class}, this);
     }
 
@@ -44,6 +48,14 @@ public final class FakePlayer implements InvocationHandler {
 
     public String name() {
         return name;
+    }
+
+    public String displayName() {
+        return displayName;
+    }
+
+    public String playerListName() {
+        return playerListName;
     }
 
     public List<String> messages() {
@@ -69,7 +81,17 @@ public final class FakePlayer implements InvocationHandler {
         }
         if (called.equals("spigot") && params == 0) return spigot();
         if (called.equals("getUniqueId") && params == 0) return uuid;
-        if ((called.equals("getName") || called.equals("getDisplayName") || called.equals("getPlayerListName")) && params == 0) return name;
+        if (called.equals("getName") && params == 0) return name;
+        if (called.equals("getDisplayName") && params == 0) return displayName;
+        if (called.equals("getPlayerListName") && params == 0) return playerListName;
+        if (called.equals("setDisplayName") && params == 1) {
+            displayName = args[0] == null ? name : (String) args[0];
+            return null;
+        }
+        if (called.equals("setPlayerListName") && params == 1) {
+            playerListName = args[0] == null ? name : (String) args[0];
+            return null;
+        }
         if (called.equals("hasPermission") || called.equals("isPermissionSet") || called.equals("isOp") || called.equals("isOnline")) return true;
         if (called.equals("getServer")) return Bukkit.getServer();
         if (called.equals("equals") && params == 1) return proxy == args[0];
